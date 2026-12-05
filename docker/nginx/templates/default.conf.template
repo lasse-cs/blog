@@ -29,6 +29,10 @@ server {
 
     real_ip_header X-Forwarded-For;
 
+    add_header Link '</sitemap.xml>; rel="sitemap"; type="application/xml"; title="Site map"';
+    add_header Link '</rss/>; rel="alternate"; type="application/rss+xml"; title="Lasse\'s Blog (RSS)"';
+    add_header Link '</atom/>; rel="alternate"; type="application/atom+xml"; title="Lasse\'s Blog (Atom)"';
+
     location ~ ^/(favicon\.(svg|ico)|apple-touch-icon\.png)$ {
         root /srv/app/static;
         expires 1d;
@@ -83,6 +87,7 @@ server {
         proxy_redirect off;
 
         add_header Cache-control "no-store";
+        add_header_inherit merge;
     }
 }
 

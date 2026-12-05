@@ -141,8 +141,8 @@ def check_link_headers(client, base_url):
     links = response.headers.get_list("Link")
     expected_links = {
         "/sitemap.xml": 'rel="sitemap"',
-        "/rss.xml": 'rel="alternate"',
-        "/atom.xml": 'rel="alternate"',
+        "/rss/": 'rel="alternate"',
+        "/atom/": 'rel="alternate"',
     }
     missing_links = [
         path
@@ -203,21 +203,21 @@ def check_link_in_head(client, base_url):
     response = fetch(client, base_url)
     links = parse_head_links(response.text)
 
-    expected_links = {
-        "/sitemap.xml": "sitemap",
-        "/rss.xml": "alternate",
-        "/atom.xml": "alternate",
-    }
-    missing_links = [
-        href
-        for href, rel in expected_links.items()
-        if not any(link.get("href") == href and has_rel(link, rel) for link in links)
-    ]
-
-    if missing_links:
-        raise CheckError(
-            f"{base_url}: missing Link in <head> for {', '.join(missing_links)}"
-        )
+    for href, rel, media_type in (
+        ("/sitemap.xml", "sitemap", "application/xml"),
+        ("/rss/", "alternate", "application/rss+xml"),
+        ("/atom/", "alternate", "application/atom+xml"),
+    ):
+        if not any(
+            link.get("href") == href
+            and has_rel(link, rel)
+            and link.get("type") == media_type
+            for link in links
+        ):
+            raise CheckError(
+                f"{base_url}: missing {media_type} link to {href} in <head>"
+            )
+        check_endpoint(client, base_url, href, media_type)
 
     console.print(
         f"PASS {base_url} advertises discovery links in <head>", style="green"
