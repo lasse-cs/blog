@@ -1,19 +1,59 @@
 import { Controller } from "@hotwired/stimulus"
 
-type Theme = "light" | "dark";
+export default class extends Controller<HTMLHtmlElement> {
+    static targets = ["scheme", "button", "label"];
 
-export default class extends Controller {
-    toggle(event: MouseEvent) {
-        const currentTheme = document.documentElement.getAttribute('data-theme') || "light";
-        this.setTheme(currentTheme === "dark" ? "light" : "dark", event);
+    declare readonly schemeTarget: HTMLMetaElement;
+    declare readonly buttonTarget: HTMLButtonElement;
+    declare readonly labelTarget: HTMLSpanElement;
+    declare readonly hasLabelTarget: boolean;
+
+    private system = window.matchMedia("(prefers-color-scheme: dark)");
+
+    connect() {
+        this.updateLabel();
+        this.system.addEventListener("change", this.updateLabel);
     }
 
-    setTheme(theme: Theme, event: MouseEvent) {
+    disconnect() {
+        this.system.removeEventListener("change", this.updateLabel);
+    }
+
+    private get systemTheme() {
+        return this.system.matches ? "dark" : "light";
+    }
+
+    private get nextTheme() {
+        const current = this.schemeTarget.content === "light dark" ? this.systemTheme : this.schemeTarget.content;
+        return current === "dark" ? "light" : "dark";
+    }
+
+    private updateLabel = () => {
+        if (this.hasLabelTarget) {
+            this.labelTarget.textContent = `Switch to ${this.nextTheme} theme`;
+        }
+    };
+
+    sync(event: StorageEvent) {
+        if (event.storageArea === localStorage && (event.key === "theme" || event.key === null)) {
+            this.applyTheme(localStorage.getItem("theme"));
+        }
+    }
+
+    toggle() {
+        const next = this.nextTheme;
+        const theme = next === this.systemTheme ? null : next;
+        const update = () => {
+            this.applyTheme(theme);
+            try {
+                if (theme) localStorage.setItem("theme", theme);
+                else localStorage.removeItem("theme");
+            } catch { /* The override still applies to this page. */ }
+        };
         if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-            this.updateTheme(theme);
+            update();
         } else {
-            const button = event.currentTarget as Element;
-            const rect = button.getBoundingClientRect();
+            const rect = this.buttonTarget.getBoundingClientRect();
 
             const x = rect.left + rect.width / 2;
             const y = rect.top + rect.height / 2;
@@ -21,26 +61,17 @@ export default class extends Controller {
             const xPercent = (x / window.innerWidth) * 100;
             const yPercent = (y / window.innerHeight) * 100;
 
-            document.documentElement.style.setProperty("--x", `${xPercent}%`);
-            document.documentElement.style.setProperty("--y", `${yPercent}%`);
+            this.element.style.setProperty("--x", `${xPercent}%`);
+            this.element.style.setProperty("--y", `${yPercent}%`);
 
-            document.documentElement.style.viewTransitionName = "theme-switch";
-            const transition = document.startViewTransition(() => {
-                this.updateTheme(theme);
-            })
-            transition.finished.finally(() => document.documentElement.style.viewTransitionName = "");
-        }
-
-        if (localStorage) {
-            localStorage.setItem("theme", theme);
+            this.element.style.viewTransitionName = "theme-switch";
+            const transition = document.startViewTransition(update);
+            transition.finished.finally(() => this.element.style.viewTransitionName = "");
         }
     }
 
-    updateTheme(theme: Theme) {
-        if (theme === "dark") {
-            document.documentElement.setAttribute("data-theme", theme);
-        } else {
-            document.documentElement.removeAttribute("data-theme");
-        }
+    private applyTheme(theme: string | null) {
+        this.schemeTarget.content = theme === "light" || theme === "dark" ? theme : "light dark";
+        this.updateLabel();
     }
 }

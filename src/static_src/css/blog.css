@@ -108,18 +108,18 @@
         --border-radius: 0.5rem;
         --border-radius-large: 1rem;
 
-        --primary: var(--crimson);
-        --primary-light: var(--crimson-light);
-        --background: var(--gray-light);
-        --background-subtle: var(--white);
-        --border-color: var(--gray);
+        --primary: light-dark(var(--crimson), var(--crimson-light));
+        --primary-light: light-dark(var(--crimson-light), var(--crimson));
+        --background: light-dark(var(--gray-light), var(--black));
+        --background-subtle: light-dark(var(--white), var(--gray-even-darker));
+        --border-color: light-dark(var(--gray), var(--gray-dark));
 
         --text-primary-contrast: var(--gray-light);
-        --text-dark: var(--gray-very-dark);
-        --text: var(--gray-dark);
+        --text-dark: light-dark(var(--gray-very-dark), var(--gray-light));
+        --text: light-dark(var(--gray-dark), var(--gray));
 
 
-        --shadow-color: rgba(102, 102, 102, 0.2);
+        --shadow-color: light-dark(rgba(102, 102, 102, 0.2), rgba(50, 50, 50, 0.2));
 
         --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 
@@ -133,20 +133,15 @@
         --gap-xl: 2rem;
         --gap-2xl: 4rem;
 
+        color-scheme: light dark;
+    }
+
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
         color-scheme: light;
     }
 
-    [data-theme="dark"] {
-      --primary: var(--crimson-light);
-      --primary-light: var(--crimson);
-      --background: var(--black);
-      --background-subtle: var(--gray-even-darker);
-      --border-color: var(--gray-dark);
-      --text: var(--gray);
-      --text-dark: var(--gray-light);
-      --shadow-color: rgba(50, 50, 50, 0.2);
-
-      color-scheme: dark;
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+        color-scheme: dark;
     }
 
     html {
@@ -890,8 +885,8 @@
     min-inline-size: 0;
     padding: var(--gap-md);
     overflow-x: auto;
-    background: #f8f8f8;
-    color: #111;
+    background: light-dark(#f8f8f8, #0d1117);
+    color: light-dark(#111, #e6edf3);
     line-height: 1.5;
   }
 
@@ -900,66 +895,52 @@
     font-size: 0.95rem;
   }
 
-  /* Generated from Pygments HtmlFormatter styles: "default" for light mode, "github-dark" for dark mode. */
-  .code-block .hll { background-color: #ffffcc; }
-  .code-block .c, .code-block .ch, .code-block .cm, .code-block .cpf, .code-block .c1, .code-block .cs { color: #3d7b7b; font-style: italic; }
-  .code-block .err { border: 1px solid #f00; }
-  .code-block .k, .code-block .kc, .code-block .kd, .code-block .kn, .code-block .kr, .code-block .nt { color: #008000; font-weight: bold; }
-  .code-block .kp, .code-block .nb, .code-block .bp, .code-block .sx { color: #008000; }
-  .code-block .o, .code-block .m, .code-block .mb, .code-block .mf, .code-block .mh, .code-block .mi, .code-block .mo, .code-block .il { color: #666; }
-  .code-block .cp { color: #9c6500; }
-  .code-block .gd { color: #a00000; }
-  .code-block .ge { font-style: italic; }
-  .code-block .ges { font-weight: bold; font-style: italic; }
-  .code-block .gr { color: #e40000; }
-  .code-block .gh, .code-block .gp { color: #000080; font-weight: bold; }
-  .code-block .gi { color: #008400; }
-  .code-block .go, .code-block .ni { color: #717171; }
-  .code-block .gs { font-weight: bold; }
-  .code-block .gu { color: #800080; font-weight: bold; }
-  .code-block .gt { color: #04d; }
-  .code-block .kt { color: #b00040; }
-  .code-block .s, .code-block .sa, .code-block .sb, .code-block .sc, .code-block .dl, .code-block .s2, .code-block .sh, .code-block .s1 { color: #ba2121; }
-  .code-block .sd { color: #ba2121; font-style: italic; }
-  .code-block .se { color: #aa5d1f; font-weight: bold; }
-  .code-block .si { color: #a45a77; font-weight: bold; }
-  .code-block .sr { color: #a45a77; }
-  .code-block .ss, .code-block .nv, .code-block .vc, .code-block .vg, .code-block .vi, .code-block .vm { color: #19177c; }
-  .code-block .na { color: #687822; }
-  .code-block .nc, .code-block .nn { color: #00f; font-weight: bold; }
-  .code-block .no { color: #800; }
-  .code-block .nd, .code-block .ow { color: #a2f; }
-  .code-block .ne { color: #cb3f38; font-weight: bold; }
-  .code-block .nf, .code-block .fm { color: #00f; }
-  .code-block .nl { color: #767600; }
-  .code-block .w { color: #bbb; }
-
-  [data-theme="dark"] .code-block__pre {
-    background: #0d1117;
-    color: #e6edf3;
-  }
-
-  [data-theme="dark"] .code-block .hll { background-color: #6e7681; }
-  [data-theme="dark"] .code-block .c, [data-theme="dark"] .code-block .ch, [data-theme="dark"] .code-block .cm, [data-theme="dark"] .code-block .cpf, [data-theme="dark"] .code-block .c1 { color: #8b949e; font-style: italic; }
-  [data-theme="dark"] .code-block .err { color: #f85149; border: 0; }
-  [data-theme="dark"] .code-block .esc, [data-theme="dark"] .code-block .g, [data-theme="dark"] .code-block .n, [data-theme="dark"] .code-block .x, [data-theme="dark"] .code-block .p, [data-theme="dark"] .code-block .na, [data-theme="dark"] .code-block .nb, [data-theme="dark"] .code-block .nx, [data-theme="dark"] .code-block .pm, [data-theme="dark"] .code-block .bp { color: #e6edf3; }
-  [data-theme="dark"] .code-block .k, [data-theme="dark"] .code-block .kd, [data-theme="dark"] .code-block .kn, [data-theme="dark"] .code-block .kr, [data-theme="dark"] .code-block .kt, [data-theme="dark"] .code-block .gt, [data-theme="dark"] .code-block .nn { color: #ff7b72; }
-  [data-theme="dark"] .code-block .o, [data-theme="dark"] .code-block .ow { color: #ff7b72; font-weight: bold; }
-  [data-theme="dark"] .code-block .l, [data-theme="dark"] .code-block .m, [data-theme="dark"] .code-block .s, [data-theme="dark"] .code-block .mb, [data-theme="dark"] .code-block .mf, [data-theme="dark"] .code-block .mh, [data-theme="dark"] .code-block .mi, [data-theme="dark"] .code-block .mo, [data-theme="dark"] .code-block .sb, [data-theme="dark"] .code-block .sc, [data-theme="dark"] .code-block .sd, [data-theme="dark"] .code-block .s2, [data-theme="dark"] .code-block .si, [data-theme="dark"] .code-block .sx, [data-theme="dark"] .code-block .s1, [data-theme="dark"] .code-block .ss, [data-theme="dark"] .code-block .il { color: #a5d6ff; }
-  [data-theme="dark"] .code-block .cp, [data-theme="dark"] .code-block .cs { color: #8b949e; font-weight: bold; font-style: italic; }
-  [data-theme="dark"] .code-block .gd { color: #ffa198; background-color: #490202; }
-  [data-theme="dark"] .code-block .ge { color: #e6edf3; font-style: italic; }
-  [data-theme="dark"] .code-block .ges { color: #e6edf3; font-weight: bold; font-style: italic; }
-  [data-theme="dark"] .code-block .gr { color: #ffa198; }
-  [data-theme="dark"] .code-block .gh { color: #79c0ff; font-weight: bold; }
-  [data-theme="dark"] .code-block .gi { color: #56d364; background-color: #0f5323; }
-  [data-theme="dark"] .code-block .go, [data-theme="dark"] .code-block .gp { color: #8b949e; }
-  [data-theme="dark"] .code-block .gs { color: #e6edf3; font-weight: bold; }
-  [data-theme="dark"] .code-block .gu, [data-theme="dark"] .code-block .kc, [data-theme="dark"] .code-block .kp, [data-theme="dark"] .code-block .ld, [data-theme="dark"] .code-block .py, [data-theme="dark"] .code-block .nv, [data-theme="dark"] .code-block .vc, [data-theme="dark"] .code-block .vg, [data-theme="dark"] .code-block .vi, [data-theme="dark"] .code-block .vm, [data-theme="dark"] .code-block .sa, [data-theme="dark"] .code-block .dl, [data-theme="dark"] .code-block .se, [data-theme="dark"] .code-block .sh, [data-theme="dark"] .code-block .sr { color: #79c0ff; }
-  [data-theme="dark"] .code-block .nc, [data-theme="dark"] .code-block .ne { color: #f0883e; font-weight: bold; }
-  [data-theme="dark"] .code-block .no, [data-theme="dark"] .code-block .nl { color: #79c0ff; font-weight: bold; }
-  [data-theme="dark"] .code-block .nd, [data-theme="dark"] .code-block .nf, [data-theme="dark"] .code-block .fm { color: #d2a8ff; font-weight: bold; }
-  [data-theme="dark"] .code-block .ni { color: #ffa657; }
-  [data-theme="dark"] .code-block .nt { color: #7ee787; }
-  [data-theme="dark"] .code-block .w { color: #6e7681; }
+  /* Pygments token colors: default (light) and github-dark. */
+  .code-block .hll { background-color: light-dark(#ffffcc, #6e7681); }
+  .code-block :is(.c, .ch, .cm, .cpf, .c1) { color: light-dark(#3d7b7b, #8b949e); font-style: italic; }
+  .code-block .cs { color: light-dark(#3d7b7b, #8b949e); font-style: italic; font-weight: bold; }
+  .code-block .err { border: 1px solid light-dark(#f00, transparent); color: light-dark(#111, #f85149); }
+  .code-block :is(.k, .kd, .kn, .kr) { color: light-dark(#008000, #ff7b72); font-weight: bold; }
+  .code-block .kc { color: light-dark(#008000, #79c0ff); font-weight: bold; }
+  .code-block .nt { color: light-dark(#008000, #7ee787); font-weight: bold; }
+  .code-block .kp { color: light-dark(#008000, #79c0ff); }
+  .code-block :is(.nb, .bp) { color: light-dark(#008000, #e6edf3); }
+  .code-block .sx { color: light-dark(#008000, #a5d6ff); }
+  .code-block .o { color: light-dark(#666, #ff7b72); font-weight: bold; }
+  .code-block :is(.m, .mb, .mf, .mh, .mi, .mo, .il) { color: light-dark(#666, #a5d6ff); }
+  .code-block .cp { color: light-dark(#9c6500, #8b949e); font-weight: bold; font-style: italic; }
+  .code-block .gd { color: light-dark(#a00000, #ffa198); background-color: light-dark(transparent, #490202); }
+  .code-block .ge { font-style: italic; color: light-dark(#111, #e6edf3); }
+  .code-block .ges { font-weight: bold; font-style: italic; color: light-dark(#111, #e6edf3); }
+  .code-block .gr { color: light-dark(#e40000, #ffa198); }
+  .code-block .gh { color: light-dark(#000080, #79c0ff); font-weight: bold; }
+  .code-block .gp { color: light-dark(#000080, #8b949e); font-weight: bold; }
+  .code-block .gi { color: light-dark(#008400, #56d364); background-color: light-dark(transparent, #0f5323); }
+  .code-block .go { color: light-dark(#717171, #8b949e); }
+  .code-block .ni { color: light-dark(#717171, #ffa657); }
+  .code-block .gs { font-weight: bold; color: light-dark(#111, #e6edf3); }
+  .code-block .gu { color: light-dark(#800080, #79c0ff); font-weight: bold; }
+  .code-block .gt { color: light-dark(#04d, #ff7b72); }
+  .code-block .kt { color: light-dark(#b00040, #ff7b72); }
+  .code-block :is(.s, .sb, .sc, .s2, .s1) { color: light-dark(#ba2121, #a5d6ff); }
+  .code-block :is(.sa, .dl, .sh) { color: light-dark(#ba2121, #79c0ff); }
+  .code-block .sd { color: light-dark(#ba2121, #a5d6ff); font-style: italic; }
+  .code-block .se { color: light-dark(#aa5d1f, #79c0ff); font-weight: bold; }
+  .code-block .si { color: light-dark(#a45a77, #a5d6ff); font-weight: bold; }
+  .code-block .sr { color: light-dark(#a45a77, #79c0ff); }
+  .code-block .ss { color: light-dark(#19177c, #a5d6ff); }
+  .code-block :is(.nv, .vc, .vg, .vi, .vm) { color: light-dark(#19177c, #79c0ff); }
+  .code-block .na { color: light-dark(#687822, #e6edf3); }
+  .code-block .nc { color: light-dark(#00f, #f0883e); font-weight: bold; }
+  .code-block .nn { color: light-dark(#00f, #ff7b72); font-weight: bold; }
+  .code-block .no { color: light-dark(#800, #79c0ff); font-weight: bold; }
+  .code-block .nd { color: light-dark(#a2f, #d2a8ff); font-weight: bold; }
+  .code-block .ow { color: light-dark(#a2f, #ff7b72); font-weight: bold; }
+  .code-block .ne { color: light-dark(#cb3f38, #f0883e); font-weight: bold; }
+  .code-block :is(.nf, .fm) { color: light-dark(#00f, #d2a8ff); font-weight: bold; }
+  .code-block .nl { color: light-dark(#767600, #79c0ff); font-weight: bold; }
+  .code-block .w { color: light-dark(#bbb, #6e7681); }
+  .code-block :is(.esc, .g, .n, .x, .p, .nx, .pm) { color: light-dark(#111, #e6edf3); }
+  .code-block .l { color: light-dark(#111, #a5d6ff); }
+  .code-block :is(.ld, .py) { color: light-dark(#111, #79c0ff); }
 }

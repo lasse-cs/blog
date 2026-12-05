@@ -18,8 +18,8 @@
             </ol>
         </nav>
     {% endif %}
-    <button class="nav__button grid-center" id="theme-toggle" data-controller="theme" data-action="theme#toggle">
-        <span class="visually-hidden">Toggle Theme</span>
+    <button type="button" class="nav__button grid-center" id="theme-toggle" data-theme-target="button" data-action="theme#toggle">
+        <span class="visually-hidden" data-theme-target="label">Toggle theme</span>
         {% svg_icon 'theme' class_name="nav__icon" %}
     </button>
 </div>
