@@ -1,7 +1,8 @@
 from django.contrib.contenttypes.fields import GenericForeignKey
 from django.contrib.contenttypes.models import ContentType
 from django.db import models
-from django.db.models.functions import Trunc
+from django.db.models.functions import TruncDate
+from django.utils import timezone
 
 
 class ActivityActions(models.TextChoices):
@@ -12,8 +13,8 @@ class ActivityManager(models.Manager):
     def counts_by_day(self):
         return (
             self.annotate(
-                activity_date=Trunc(
-                    "created", "day", output_field=models.DateTimeField()
+                activity_date=TruncDate(
+                    "created", tzinfo=timezone.get_default_timezone()
                 )
             )
             .values("activity_date")

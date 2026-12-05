@@ -1,6 +1,7 @@
 import datetime
 
 from django import template
+from django.utils import timezone
 
 from activity.models import Activity
 
@@ -9,18 +10,14 @@ register = template.Library()
 
 @register.simple_tag
 def recent_activity():
-    last_week = datetime.datetime.now(tz=datetime.UTC) - datetime.timedelta(days=6)
-    activity_counts = Activity.objects.counts_by_day().filter(created__gt=last_week)
-    activity_list = []
-    activity_dates = {a["activity_date"].date() for a in activity_list}
-    for a in activity_counts:
-        date = a["activity_date"].date()
-        activity_list.append({"activity_date": date, "activities": a["activities"]})
-        activity_dates.add(date)
-    for day in range(7):
-        date = (
-            datetime.datetime.now(tz=datetime.UTC) - datetime.timedelta(days=day)
-        ).date()
-        if date not in activity_dates:
-            activity_list.append({"activity_date": date, "activities": 0})
-    return activity_list
+    tz = timezone.get_default_timezone()
+    now = timezone.now()
+    first_day = timezone.localdate(now, tz) - datetime.timedelta(days=6)
+    start = datetime.datetime.combine(first_day, datetime.time.min, tzinfo=tz)
+    counts = dict(
+        Activity.objects.counts_by_day()
+        .filter(created__gte=start, created__lte=now)
+        .values_list("activity_date", "activities")
+    )
+    days = (first_day + datetime.timedelta(days=i) for i in range(7))
+    return [{"activity_date": day, "activities": counts.get(day, 0)} for day in days]

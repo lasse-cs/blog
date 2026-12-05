@@ -48,6 +48,7 @@ export default class extends Controller {
             .paddingInner(0.2);
 
         const days = ["S", "M", "T", "W", "T", "F", "S"];
+        const formatDate = d3.utcFormat("%a %b %d %Y");
         const squareSize = xScale.bandwidth();
 
         const svg = d3.select(this.svgContainerTarget)
@@ -70,13 +71,13 @@ export default class extends Controller {
 
         boxAndLabel
             .append("text")
-            .text(d => days[d.activity_date.getDay()])
+            .text(d => days[d.activity_date.getUTCDay()])
             .attr("y", squareSize + 20)
             .attr("x", squareSize / 2 - 7)
             .attr("class", "day__label");
 
         boxAndLabel
             .append("title")
-            .text(d => `${d.activity_date.toDateString()}: ${d.activities}`);
+            .text(d => `${formatDate(d.activity_date)}: ${d.activities}`);
     }
 }

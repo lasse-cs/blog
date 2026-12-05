@@ -19,9 +19,9 @@ def test_activity_counts(root_page, time_machine):
     page.save_revision().publish()
 
     expected = {
-        datetime.datetime(2000, 1, 1, tzinfo=datetime.UTC): 1,
-        datetime.datetime(2000, 1, 3, tzinfo=datetime.UTC): 2,
-        datetime.datetime(2000, 1, 7, tzinfo=datetime.UTC): 1,
+        datetime.date(2000, 1, 1): 1,
+        datetime.date(2000, 1, 3): 2,
+        datetime.date(2000, 1, 7): 1,
     }
 
     actual_list = Activity.objects.counts_by_day()
@@ -30,22 +30,18 @@ def test_activity_counts(root_page, time_machine):
 
 
 @pytest.mark.django_db
-def test_recent_activities(root_page, time_machine):
-    time_machine.move_to(datetime.datetime(2000, 1, 1, tzinfo=datetime.UTC))
+def test_recent_activities(root_page, time_machine, settings):
+    settings.TIME_ZONE = "Europe/Copenhagen"
+    # The first two publishes fall either side of midnight on January 3 locally.
+    time_machine.move_to(datetime.datetime(2000, 1, 2, 22, 59, tzinfo=datetime.UTC))
     page = ActivityTrackedPageFactory(parent=root_page)
     page.save_revision().publish()
-    time_machine.shift(datetime.timedelta(days=8))
+    time_machine.shift(datetime.timedelta(minutes=1))
+    page.save_revision().publish()
+    time_machine.move_to(datetime.datetime(2000, 1, 9, 20, tzinfo=datetime.UTC))
     page.save_revision().publish()
 
-    expected = {
-        datetime.date(2000, 1, 9): 1,
-        datetime.date(2000, 1, 8): 0,
-        datetime.date(2000, 1, 7): 0,
-        datetime.date(2000, 1, 6): 0,
-        datetime.date(2000, 1, 5): 0,
-        datetime.date(2000, 1, 4): 0,
-        datetime.date(2000, 1, 3): 0,
-    }
-    actual_list = recent_activity()
-    actual = {a["activity_date"]: a["activities"] for a in actual_list}
-    assert actual == expected
+    assert recent_activity() == [
+        {"activity_date": datetime.date(2000, 1, day), "activities": count}
+        for day, count in enumerate([1, 0, 0, 0, 0, 0, 1], start=3)
+    ]
