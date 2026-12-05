@@ -1,4 +1,4 @@
-{% load static umami_analytics_tags vite_tags wagtailcore_tags wagtailuserbar %}
+{% load umami_analytics_tags vite_tags wagtailcore_tags wagtailuserbar %}
 
 <!DOCTYPE html>
 <html lang="en" data-controller="theme" data-action="storage@window->theme#sync">
@@ -13,7 +13,9 @@
                 }
             } catch { /* Follow the system when storage is unavailable. */ }
         </script>
-        <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml" sizes="any">
+        <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any">
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180">
         <title>
             {% block title %}
                 {% if page.seo_title %}{{ page.seo_title }}{% else %}{{ page.title }}{% endif %}

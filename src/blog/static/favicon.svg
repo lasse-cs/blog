@@ -5,7 +5,7 @@
     .primary { fill: crimson; }
 
     @media (prefers-color-scheme: dark) {
-      .background { fill: #1a1a1a; stroke: 666666; }
+      .background { fill: #1a1a1a; stroke: #666666; }
       .text { fill: #e0e0e0; }
       .primary { fill: #f74747 }
     }
