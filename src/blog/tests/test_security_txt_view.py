@@ -1,6 +1,5 @@
 from datetime import datetime
 
-
 URL = "/.well-known/security.txt"
 
 
