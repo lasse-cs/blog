@@ -29,9 +29,5 @@
         <div>
             {{ book.intro|richtext|truncatechars_html:400 }}
         </div>
-        <footer>
-            <!-- Card Footer -->
-            <a href="{% pageurl book %}" class="arrow-link" data-direction="right">See Details <span class="visually-hidden">about {{ book.title }}</span></a>
-        </footer>
     </article>
 {% endwith %}

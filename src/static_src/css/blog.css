@@ -190,10 +190,7 @@
 @layer layouts {
   .card-layout {
     display: grid;
-    grid-template: 
-      "header" auto
-      "body" 1fr
-      "footer" auto / auto;
+    grid-template-rows: auto 1fr;
 
     row-gap: var(--gap-md);
 

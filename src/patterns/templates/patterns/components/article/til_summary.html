@@ -16,8 +16,5 @@
             </div>
             {% include "patterns/components/tags/tag_list.html" with tags=article.tags.all label="tags" %}
         </div>
-        <footer>
-            <a href="{% pageurl article %}" class="arrow-link" data-direction="right">Read TIL <span class="visually-hidden">{{ article.title }}</span></a>
-        </footer>
     </article>
 {% endwith %}
