@@ -15,6 +15,7 @@ urlpatterns = [
     path("documents/", include(wagtaildocs_urls)),
     path("sitemap.xml", sitemap, name="sitemap"),
     path("robots.txt", blog_views.robots_txt, name="robots_txt"),
+    path(".well-known/security.txt", blog_views.security_txt, name="security_txt"),
     path("error-500-test/", blog_views.error_500_test, name="server_error"),
     path("", include("core.urls")),
     path("activity/", include("activity.urls")),

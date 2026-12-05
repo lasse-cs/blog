@@ -1,11 +1,25 @@
+from django.conf import settings
 from django.contrib.auth.decorators import user_passes_test
+from django.http import FileResponse
 from django.shortcuts import render
 from django.urls import reverse
-from django.views.decorators.cache import cache_page
-from django.views.decorators.http import require_GET
+from django.views.decorators.cache import cache_control, cache_page
+from django.views.decorators.http import require_GET, require_safe
 from django.views.decorators.vary import vary_on_headers
 from django.views.defaults import page_not_found as django_page_not_found
 from django.views.defaults import server_error as django_server_error
+
+SECURITY_TXT_PATH = (
+    settings.BASE_DIR / "patterns" / "templates" / "non_patterns" / "security.txt"
+)
+
+
+@require_safe
+@cache_control(max_age=60 * 60, public=True)
+def security_txt(request):
+    return FileResponse(
+        SECURITY_TXT_PATH.open("rb"), content_type="text/plain; charset=utf-8"
+    )
 
 
 def page_not_found(request, exception):
