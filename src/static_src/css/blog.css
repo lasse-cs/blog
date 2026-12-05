@@ -1,9 +1,11 @@
 ::view-transition-old(theme-switch) {
-  animation-delay: 600ms;
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 ::view-transition-new(theme-switch) {
-  animation: circle-in 600ms;
+  animation: circle-in 250ms ease-out;
+  mix-blend-mode: normal;
 }
 
 

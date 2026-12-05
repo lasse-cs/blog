@@ -9,7 +9,7 @@ export default class extends Controller {
     }
 
     setTheme(theme: Theme, event: MouseEvent) {
-        if (!document.startViewTransition) {
+        if (!document.startViewTransition || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
             this.updateTheme(theme);
         } else {
             const button = event.currentTarget as Element;
