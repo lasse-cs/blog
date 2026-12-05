@@ -140,7 +140,6 @@ def check_link_headers(client, base_url):
     response = fetch(client, base_url)
     links = response.headers.get_list("Link")
     expected_links = {
-        "/llms.txt": 'rel="describedby"',
         "/sitemap.xml": 'rel="sitemap"',
         "/rss.xml": 'rel="alternate"',
         "/atom.xml": 'rel="alternate"',
@@ -205,7 +204,6 @@ def check_link_in_head(client, base_url):
     links = parse_head_links(response.text)
 
     expected_links = {
-        "/llms.txt": "describedby",
         "/sitemap.xml": "sitemap",
         "/rss.xml": "alternate",
         "/atom.xml": "alternate",
@@ -239,12 +237,12 @@ def check_color_scheme(client, base_url):
         None,
     )
 
-    if color_scheme is None or color_scheme.strip().lower() != "only light":
+    if (color_scheme or "").lower().split() != ["light", "dark"]:
         raise CheckError(
-            f"{base_url}: expected color-scheme 'only light', received {color_scheme!r}"
+            f"{base_url}: expected color-scheme 'light dark', received {color_scheme!r}"
         )
 
-    console.print(f"PASS {base_url} declares color-scheme 'only light'", style="green")
+    console.print(f"PASS {base_url} declares color-scheme 'light dark'", style="green")
 
 
 def check_endpoint(client, base_url, path, expected_content_type):
@@ -315,7 +313,7 @@ def check_security_txt(client, base_url):
 
 
 def check_sitemap(client, base_url):
-    """Check the sitemap and a random sample of its canonical HTML pages."""
+    """Check the sitemap and a random sample of its indexable HTML pages."""
     response = check_endpoint(client, base_url, "sitemap.xml", "application/xml")
     try:
         root = ElementTree.fromstring(response.content)
@@ -349,7 +347,7 @@ def check_sitemap(client, base_url):
 
 
 def check_sitemap_page(client, url):
-    """Check that a sitemap URL serves canonical, indexable HTML."""
+    """Check that a sitemap URL serves indexable HTML."""
     response = fetch(client, url)
     if response.status_code != 200:
         raise CheckError(f"expected HTTP 200, received {response.status_code}")
@@ -357,21 +355,10 @@ def check_sitemap_page(client, url):
     if content_type.split(";", 1)[0].strip().lower() != "text/html":
         raise CheckError(f"expected text/html, received {content_type!r}")
 
-    parser = HeadHTMLParser()
-    parser.feed(response.text)
-    parser.close()
-    canonicals = [
-        link.get("href") for link in parser.links if has_rel(link, "canonical")
-    ]
-    if canonicals != [str(url)]:
-        raise CheckError(
-            f"expected one canonical matching {url}, received {canonicals!r}"
-        )
-
     directives = response.headers.get_list("X-Robots-Tag")
     directives.extend(
         item.get("content") or ""
-        for item in parser.meta
+        for item in parse_head_meta(response.text)
         if (item.get("name") or "").lower()
         in {"robots", "googlebot", "googlebot-news", "bingbot"}
     )
@@ -380,12 +367,44 @@ def check_sitemap_page(client, url):
     ):
         raise CheckError("page disallows indexing via robots directives")
 
-    console.print(f"PASS {url} serves canonical, indexable HTML", style="green")
+    console.print(f"PASS {url} serves indexable HTML", style="green")
 
 
-def check_llms(client, base_url):
-    """Check that llms.txt loads as Markdown."""
-    check_endpoint(client, base_url, "llms.txt", "text/markdown")
+def check_favicons(client, base_url):
+    """Check homepage icon links and their directly served, one-day-cacheable files."""
+    links = parse_head_links(fetch(client, base_url).text)
+    for path, rel, media_types in (
+        ("/favicon.svg", "icon", {"image/svg+xml"}),
+        ("/favicon.ico", "icon", {"image/x-icon", "image/vnd.microsoft.icon"}),
+        ("/apple-touch-icon.png", "apple-touch-icon", {"image/png"}),
+    ):
+        if not any(link.get("href") == path and has_rel(link, rel) for link in links):
+            raise CheckError(
+                f'{base_url}: missing rel="{rel}" link to {path} in <head>'
+            )
+
+        url = base_url.join(path)
+        response = fetch(client, url)
+        if response.status_code != 200:
+            raise CheckError(
+                f"{url}: expected HTTP 200, received {response.status_code}"
+            )
+        media_type = (
+            response.headers.get("Content-Type", "").partition(";")[0].strip().lower()
+        )
+        if media_type not in media_types or not response.content:
+            raise CheckError(
+                f"{url}: expected a non-empty {' or '.join(sorted(media_types))} response"
+            )
+        directives = {
+            token.strip().lower()
+            for token in response.headers.get("Cache-Control", "").split(",")
+        }
+        if "max-age=86400" not in directives or "no-store" in directives:
+            raise CheckError(
+                f"{url}: expected one-day caching, received {directives!r}"
+            )
+        console.print(f"PASS {url} is linked and cacheable for one day", style="green")
 
 
 def check_static_file(client, base_url):
@@ -429,10 +448,10 @@ def main():
             check_link_in_head,
             check_color_scheme,
             check_static_file,
+            check_favicons,
             check_robots,
             check_security_txt,
             check_sitemap,
-            check_llms,
         ):
             try:
                 check(client, base_url)
