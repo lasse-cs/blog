@@ -44,5 +44,5 @@ class Activity(models.Model):
         url = getattr(self.content_object, "url", None)
         if not url:
             url_method = getattr(self.content_object, "get_absolute_url", None)
-            url = url_method()
+            url = url_method() if url_method else None
         return url
