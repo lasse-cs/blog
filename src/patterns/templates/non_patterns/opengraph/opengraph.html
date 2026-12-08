@@ -9,9 +9,9 @@
 {% endif %}
 
 {% if page.search_description %}
-    <meta name="description" property="og:description" content="{{ page.search_description }}">
+    <meta property="og:description" content="{{ page.search_description }}">
 {% elif og_description %}
-    <meta name="description" property="og:description" content="{{ og_description }}">
+    <meta property="og:description" content="{{ og_description }}">
 {% endif %}
 
 {% if page.og_type %}

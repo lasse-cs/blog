@@ -17,6 +17,7 @@ def activity_index(request):
         )
     }
     context = {
+        "og_title": "Activity",
         "pagination_page": pagination_page,
         "page_range": page_range,
         "activities_by_day": activities_by_day,

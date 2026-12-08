@@ -1,6 +1,7 @@
 {% extends "patterns/base.html" %}
 {% load static %}
 
+{% block title %}Items tagged: "{{ tag.name }}"{% endblock %}
 {% block body_class %}template-tagged-pages{% endblock %}
 
 {% block page_content %}
