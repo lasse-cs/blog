@@ -845,6 +845,7 @@
   }
 
   .code-block__language {
+    overflow-wrap: anywhere;
     color: var(--text-dark);
     font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
     font-size: 0.8rem;

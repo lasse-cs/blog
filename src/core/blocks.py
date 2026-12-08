@@ -1,3 +1,5 @@
+import json
+
 from django.db import models
 from django.utils.encoding import force_bytes
 from wagtail.blocks import (
@@ -72,14 +74,18 @@ class CodeBlockValue(StructValue):
             return language
 
     def get_cache_key_components(self):
-        return ["code-block", self.get("language", ""), self.get("code", ""), "v2"]
+        return [
+            "code-block",
+            self.get("language", ""),
+            self.get("filename") or "",
+            self.get("code", ""),
+        ]
 
     @property
     def cache_key(self):
         hasher = safe_md5()
 
-        for component in self.get_cache_key_components():
-            hasher.update(force_bytes(component))
+        hasher.update(force_bytes(json.dumps(self.get_cache_key_components())))
 
         return hasher.hexdigest()
 
@@ -89,6 +95,9 @@ class CodeBlock(StructBlock):
         choices=CodeLanguageChoices.choices,
         help_text="Coding language",
         label="Language",
+    )
+    filename = CharBlock(
+        required=False, help_text="Optional filename or path to display."
     )
     code = TextBlock(label="Code")
 

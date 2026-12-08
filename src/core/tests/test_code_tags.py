@@ -49,10 +49,14 @@ def test_code_block_value_has_content_cache_key():
     same_value = block.to_python({"language": "python", "code": "print(1)"})
     different_code = block.to_python({"language": "python", "code": "print(2)"})
     different_language = block.to_python({"language": "bash", "code": "print(1)"})
+    named_value = block.to_python(
+        {"language": "python", "code": "print(1)", "filename": "main.py"}
+    )
 
     assert value.cache_key == same_value.cache_key
     assert value.cache_key != different_code.cache_key
     assert value.cache_key != different_language.cache_key
+    assert value.cache_key != named_value.cache_key
 
 
 def test_code_block_value_has_language_label():

@@ -5,6 +5,7 @@ context:
     cache_key: abc
     language: python
     language_label: Python
+    filename: blog/wsgi.py
     code: |
       """
       WSGI config for blog project.
