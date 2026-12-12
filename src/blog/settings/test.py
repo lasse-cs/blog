@@ -16,7 +16,11 @@ INSTALLED_APPS += [
     "core.test",
 ]
 
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.console.EmailBackend",
+    },
+}
 
 MEDIA_ROOT = tempfile.gettempdir()
 
