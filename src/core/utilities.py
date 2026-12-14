@@ -1,4 +1,18 @@
+from collections import defaultdict
+
 from django.core.paginator import EmptyPage, PageNotAnInteger, Paginator
+from django.db.models import prefetch_related_objects
+
+
+def prefetch_summaries(items):
+    """Django needs a homogeneous set of instances for each prefetch."""
+    by_model = defaultdict(list)
+    for item in items:
+        by_model[type(item)].append(item)
+
+    for model, instances in by_model.items():
+        if lookups := getattr(model, "summary_prefetch_related", ()):
+            prefetch_related_objects(instances, *lookups)
 
 
 def paginate(page_number, items, per_page=10):

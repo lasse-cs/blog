@@ -22,7 +22,7 @@ from wagtail.models import Page
 from wagtail.search import index
 
 from core.blocks import HeadingBlock, HeadingLevelChoices, SocialLinkBlock
-from core.utilities import paginate
+from core.utilities import paginate, prefetch_summaries
 
 Image = get_image_model()
 
@@ -38,6 +38,7 @@ class BaseRSSFeed(Feed):
     description_template = "patterns/feeds/description.html"
 
     def get_object(self, request, page):
+        self.request = request
         return page
 
     def title(self, obj):
@@ -47,7 +48,7 @@ class BaseRSSFeed(Feed):
         return obj.feed_description()
 
     def link(self, obj):
-        return obj.url
+        return obj.get_url(request=self.request)
 
     def items(self, obj):
         number = getattr(obj, "per_page", 30)
@@ -57,7 +58,7 @@ class BaseRSSFeed(Feed):
         return item.feed_title()
 
     def item_link(self, item):
-        return item.url
+        return item.get_url(request=self.request)
 
     def item_pubdate(self, item):
         return item.first_published_at
@@ -95,8 +96,8 @@ class BaseAtomFeed(BaseRSSFeed):
 
 
 class FeedMixin:
-    rss_feed_instance = BaseRSSFeed()
-    atom_feed_instance = BaseAtomFeed()
+    rss_feed_class = BaseRSSFeed
+    atom_feed_class = BaseAtomFeed
     per_page = 10
 
     def feed_title(self):
@@ -107,11 +108,13 @@ class FeedMixin:
 
     @path("rss/", name="rss")
     def rss_feed(self, request):
-        return self.rss_feed_instance(request, self)
+        feed = self.rss_feed_class()
+        return feed(request, self)
 
     @path("atom/", name="atom")
     def atom_feed(self, request):
-        return self.atom_feed_instance(request, self)
+        feed = self.atom_feed_class()
+        return feed(request, self)
 
     def get_feed_items(self):
         return (
@@ -119,13 +122,15 @@ class FeedMixin:
             .type(FeedItemMixin)
             .live()
             .public()
+            .defer_streamfields()
             .specific()
             .order_by("-first_published_at")
         )
 
     def get_paginated_feed_items(self, page_number):
-        items = self.get_feed_items()
-        return paginate(page_number, items, self.per_page)
+        page, page_range = paginate(page_number, self.get_feed_items(), self.per_page)
+        prefetch_summaries(page.object_list)
+        return page, page_range
 
 
 class FeedItemMixin(models.Model):
@@ -240,6 +245,8 @@ class SocialMediaLinks(BaseSiteSetting):
 
 @register_setting
 class SEOSettings(BaseSiteSetting):
+    select_related = ["og_image"]
+
     og_image = models.ForeignKey(
         Image,
         null=True,

@@ -1,4 +1,3 @@
-from django.db.models import prefetch_related_objects
 from wagtail.admin.panels import FieldPanel
 from wagtail.contrib.routable_page.models import RoutablePageMixin
 from wagtail.fields import RichTextField, StreamField
@@ -14,11 +13,6 @@ class ArticleIndexPage(FeedMixin, RoutablePageMixin, Page):
     subpage_types = ["article.ArticlePage"]
 
     template = "patterns/pages/article/article_index_page.html"
-
-    def get_paginated_feed_items(self, page_number):
-        page, page_range = super().get_paginated_feed_items(page_number)
-        prefetch_related_objects(page.object_list, "tags")
-        return page, page_range
 
     def get_context(self, request):
         context = super().get_context(request)
@@ -61,6 +55,7 @@ class ArticlePage(
     subpage_types = []
 
     summary_template = "patterns/components/article/article_summary.html"
+    summary_prefetch_related = ("tags",)
     template = "patterns/pages/article/article_page.html"
     track_activity = True
     toc_source_fields = ["body"]

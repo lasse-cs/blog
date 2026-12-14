@@ -20,9 +20,7 @@
 
             <div class="article__list" data-gap="lg">
                 {% for search_result in pagination_page %}
-                    {% with search_result.specific as search_result %}
-                        {% include search_result.get_search_summary_template with object=search_result %}
-                    {% endwith %}
+                    {% include search_result.get_search_summary_template with object=search_result %}
                 {% empty %}
                     {% if search_query %}
                         <p>No search results found.</p>

@@ -1,7 +1,7 @@
 from django.shortcuts import render
 from wagtail.models import Page
 
-from core.utilities import paginate
+from core.utilities import paginate, prefetch_summaries
 from search.forms import SearchForm
 from search.models import SearchItemPageMixin
 
@@ -11,7 +11,12 @@ def search(request):
     if form.is_valid():
         search_query = form.cleaned_data["query"]
         search_results = (
-            Page.objects.type(SearchItemPageMixin).live().search(search_query)
+            Page.objects.type(SearchItemPageMixin)
+            .live()
+            .public()
+            .defer_streamfields()
+            .specific()
+            .search(search_query)
         )
     else:
         search_query = ""
@@ -19,6 +24,7 @@ def search(request):
 
     page = request.GET.get("page", 1)
     page, page_range = paginate(page, search_results)
+    prefetch_summaries(page.object_list)
     return render(
         request,
         "patterns/pages/search/search.html",

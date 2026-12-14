@@ -106,6 +106,12 @@ class BookPage(FeedItemMixin, SearchItemPageMixin, Page):
     track_activity = True
 
     summary_template = "patterns/components/book/book_summary.html"
+    summary_prefetch_related = (
+        models.Prefetch(
+            "book_authors", queryset=BookAuthor.objects.select_related("author")
+        ),
+        "cover_image__renditions",
+    )
     template = "patterns/pages/book/book_page.html"
 
 

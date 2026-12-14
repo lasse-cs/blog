@@ -10,6 +10,7 @@ def tagged_pages(request, tag_slug):
         TaggablePage.objects.filter(tags__slug=tag_slug)
         .live()
         .public()
+        .defer_streamfields()
         .specific()
         .order_by("-first_published_at")
         .prefetch_related("tags")
