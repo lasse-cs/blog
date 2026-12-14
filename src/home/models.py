@@ -15,6 +15,8 @@ from home.blocks import HomePageSidebarBlock
 class HomePage(
     MarkdownRoutablePageMixin, FeedMixin, RoutablePageMixin, MarkdownPageMixin, Page
 ):
+    schema_type = "WebSite"
+
     intro = RichTextField(
         help_text="Intro text for the homepage.",
         default="Blog intro content.",

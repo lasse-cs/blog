@@ -18,6 +18,7 @@ def tagged_pages(request, tag_slug):
     page_number = request.GET.get("page", 1)
     page, page_range = paginate(page_number, taggable_pages)
     context = {
+        "canonical_path": request.path,
         "pagination_page": page,
         "page_range": page_range,
         "tag": tag,

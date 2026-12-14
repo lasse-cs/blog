@@ -10,6 +10,7 @@
 # ///
 
 import argparse
+import json
 import random
 import re
 import ssl
@@ -163,7 +164,9 @@ class HeadHTMLParser(HTMLParser):
         super().__init__(convert_charrefs=convert_charrefs)
         self.links = []
         self.meta = []
+        self.json_ld = []
         self.in_head = False
+        self.json_ld_chunks = None
 
     def handle_starttag(self, tag, attrs):
         if tag == "head":
@@ -174,10 +177,21 @@ class HeadHTMLParser(HTMLParser):
             self.links.append(dict(attrs))
         elif tag == "meta" and self.in_head:
             self.meta.append(dict(attrs))
+        elif tag == "script" and self.in_head:
+            attributes = dict(attrs)
+            if attributes.get("type", "").lower() == "application/ld+json":
+                self.json_ld_chunks = []
+
+    def handle_data(self, data):
+        if self.json_ld_chunks is not None:
+            self.json_ld_chunks.append(data)
 
     def handle_endtag(self, tag):
         if tag == "head":
             self.in_head = False
+        elif tag == "script" and self.json_ld_chunks is not None:
+            self.json_ld.append("".join(self.json_ld_chunks))
+            self.json_ld_chunks = None
 
 
 def parse_head_links(html):
@@ -194,8 +208,69 @@ def parse_head_meta(html):
     return parser.meta
 
 
+def parse_head_json_ld(html):
+    parser = HeadHTMLParser()
+    parser.feed(html)
+    parser.close()
+    return parser.json_ld
+
+
 def has_rel(link, expected_rel):
     return expected_rel.lower() in (link.get("rel") or "").lower().split()
+
+
+def check_homepage_canonical(client, base_url):
+    """Check that the homepage has exactly one canonical link to itself."""
+    response = fetch(client, base_url)
+    canonical_urls = [
+        link.get("href")
+        for link in parse_head_links(response.text)
+        if has_rel(link, "canonical")
+    ]
+    if canonical_urls != [str(base_url)]:
+        raise CheckError(
+            f"{base_url}: expected one canonical link to {base_url}, "
+            f"received {canonical_urls!r}"
+        )
+
+    console.print(
+        f"PASS {base_url} has a self-referential canonical link", style="green"
+    )
+
+
+def check_homepage_json_ld(client, base_url):
+    """Check that valid JSON-LD in the homepage head describes the homepage."""
+    response = fetch(client, base_url)
+    scripts = parse_head_json_ld(response.text)
+    if not scripts:
+        raise CheckError(f"{base_url}: missing JSON-LD in <head>")
+
+    for script in scripts:
+        try:
+            document = json.loads(script)
+        except json.JSONDecodeError as error:
+            raise CheckError(f"{base_url}: invalid JSON-LD: {error}") from error
+
+        if not isinstance(document, dict):
+            continue
+        graph = document.get("@graph")
+        if not isinstance(graph, list):
+            continue
+        if document.get("@context") == "https://schema.org" and any(
+            isinstance(node, dict)
+            and node.get("@type") == "WebPage"
+            and node.get("url") == str(base_url)
+            for node in graph
+        ):
+            console.print(
+                f"PASS {base_url} has valid JSON-LD describing the homepage",
+                style="green",
+            )
+            return
+
+    raise CheckError(
+        f"{base_url}: JSON-LD has no schema.org WebPage node for {base_url}"
+    )
 
 
 def check_link_in_head(client, base_url):
@@ -466,6 +541,8 @@ def main():
         for check in (
             check_redirect,
             check_homepage,
+            check_homepage_canonical,
+            check_homepage_json_ld,
             check_homepage_markdown,
             check_certificate,
             check_not_found,

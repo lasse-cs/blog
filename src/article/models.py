@@ -1,3 +1,5 @@
+from django.core.validators import RegexValidator, URLValidator
+from django.db import models
 from wagtail.admin.panels import FieldPanel
 from wagtail.contrib.routable_page.models import RoutablePageMixin
 from wagtail.fields import RichTextField, StreamField
@@ -26,6 +28,21 @@ class ArticleIndexPage(FeedMixin, RoutablePageMixin, Page):
 class ArticlePage(
     TableOfContentsMixin, FeedItemMixin, SearchItemPageMixin, TaggablePage
 ):
+    schema_type = "BlogPosting"
+    canonical_url = models.URLField(
+        max_length=2048,
+        blank=True,
+        validators=[
+            URLValidator(schemes=["http", "https"]),
+            RegexValidator("#", inverse_match=True, message="Remove the URL fragment."),
+        ],
+        help_text=(
+            "Leave blank to use this page’s URL. For a republished post, enter "
+            "the full URL of the original, including https://."
+        ),
+    )
+    promote_panels = TaggablePage.promote_panels + [FieldPanel("canonical_url")]
+
     intro = RichTextField(
         help_text="Intro text for the article page.",
         default="Article intro content.",

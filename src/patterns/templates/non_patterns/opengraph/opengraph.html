@@ -1,4 +1,4 @@
-{% load wagtailcore_tags wagtailimages_tags %}
+{% load seo_tags wagtailcore_tags wagtailimages_tags %}
 
 {% if page.seo_title %}
     <meta name="title" property="og:title" content="{{ page.seo_title }}">
@@ -22,17 +22,26 @@
     <meta property="og:type" content="website">
 {% endif %}
 
-{% if page.full_url %}
-    <meta property="og:url" content="{{ page.full_url }}">
+{% wagtail_site as current_site %}
+{% canonical_url current_site as canonical %}
+{% if canonical %}
+    <link rel="canonical" href="{{ canonical }}">
+    <meta property="og:url" content="{{ canonical }}">
 {% elif og_url %}
     <meta property="og:url" content="{{ og_url }}">
 {% endif %}
 
-{% wagtail_site as current_site %}
 {% if current_site and current_site.site_name %}
     <meta property="og:site_name" content="{{ current_site.site_name }}">
 {% endif %}
 {% if current_site and settings.core.SEOSettings.og_image %}
     {% image settings.core.SEOSettings.og_image width-800 as og_image %}
-    <meta name="image" property="og:image" content="{{ current_site.root_url }}{{ og_image.url }}">
+{% endif %}
+{% social_image_url current_site og_image as image_url %}
+{% if image_url %}
+    <meta name="image" property="og:image" content="{{ image_url }}">
+{% endif %}
+
+{% if page and canonical %}
+    {% structured_data page current_site canonical image_url %}
 {% endif %}
