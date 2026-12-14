@@ -16,9 +16,6 @@ MAILERS = {
 }
 
 INSTALLED_APPS += [
-    # Django Pattern Library
-    "pattern_overrides",
-    "pattern_library",
     # Django Browser Reload
     "django_browser_reload",
     # Django Debug Toolbar
@@ -26,22 +23,6 @@ INSTALLED_APPS += [
     # Wagtail Styleguide
     "wagtail.contrib.styleguide",
 ]
-
-TEMPLATES[0]["OPTIONS"]["builtins"] = [
-    "pattern_library.loader_tags",
-]
-
-X_FRAME_OPTIONS = "SAMEORIGIN"
-
-PATTERN_LIBRARY = {
-    "SECTIONS": (
-        ("components", ["patterns/components"]),
-        ("pages", ["patterns/pages"]),
-    ),
-    "TEMPLATE_SUFFIX": ".html",
-    "PATTERN_BASE_TEMPLATE_NAME": "patterns/base_pattern.html",
-    "BASE_TEMPLATE_NAMES": ["patterns/base.html", "patterns/pages/error/500.html"],
-}
 
 # Debug Toolbar should be as early as possible in the middleware list
 # However, it must come after middleware which encodes responses.

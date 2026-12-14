@@ -1,9 +1,7 @@
 {% load custom_tags wagtailcore_tags wagtail_cache menu_tags %}
 
 <header class="site-header">
-    {% if not is_pattern_library %}
-        {% wagtail_site as current_site %}
-    {% endif %}
+    {% wagtail_site as current_site %}
     <!-- Header -->
     <div>
         <!-- Home Link -->
@@ -13,7 +11,7 @@
             </a>
         {% endif %}
     </div>
-    {% wagtailcache 3600 main_menu current_site.pk is_pattern_library %}
+    {% wagtailcache 3600 main_menu current_site.pk %}
         {% main_menu current_site %}
     {% endwagtailcache %}
 </header>

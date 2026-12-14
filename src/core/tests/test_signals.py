@@ -5,17 +5,16 @@ from wagtail_factories import PageFactory
 
 
 @pytest.mark.django_db
-def test_main_menu_cache_cleared_after_publish(site):
-    cache_keys = [
-        make_template_fragment_key("main_menu", [site.pk, variant])
-        for variant in [True, ""]
-    ]
-    for cache_key in cache_keys:
-        cache.set(cache_key, "Something")
+def test_main_menu_cache_cleared_after_publish(site, settings):
+    settings.CACHES = {
+        "default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache"}
+    }
+    cache_key = make_template_fragment_key("main_menu", [site.pk])
+    cache.set(cache_key, "Something")
+    assert cache.get(cache_key) == "Something"
 
     PageFactory(
         parent=site.root_page, title="Cache test page"
     ).save_revision().publish()
 
-    for cache_key in cache_keys:
-        assert cache.get(cache_key) is None
+    assert cache.get(cache_key) is None

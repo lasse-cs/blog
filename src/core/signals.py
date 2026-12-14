@@ -7,9 +7,8 @@ from wagtail.signals import page_published, page_unpublished
 
 def clear_main_menu_cache(**kwargs):
     cache_keys = [
-        make_template_fragment_key("main_menu", [site.pk, is_pattern_library])
-        for site in Site.objects.all()
-        for is_pattern_library in ["True", ""]
+        make_template_fragment_key("main_menu", [pk])
+        for pk in Site.objects.values_list("pk", flat=True)
     ]
     cache.delete_many(cache_keys)
 

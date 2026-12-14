@@ -50,12 +50,6 @@ if settings.DEBUG:
 
         urlpatterns += debug_toolbar_urls()
 
-    # Add pattern library
-    if apps.is_installed("pattern_library"):
-        urlpatterns = urlpatterns + [
-            path("patterns/", include("pattern_library.urls")),
-        ]
-
 urlpatterns = urlpatterns + [
     # For anything not caught by a more specific rule above, hand over to
     # Wagtail's page serving mechanism. This should be the last pattern in
