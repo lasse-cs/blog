@@ -49,6 +49,20 @@ extend-exclude = ["**/migrations/*.py", "**/settings/*.py"]
 
 [tool.ruff.lint]
 ignore = ["RUF012",]
+extend-select = ["TID251"]
+
+[tool.ruff.lint.per-file-ignores]
+"!src/core/**" = ["TID251"]
+
+# Keep core independent of the rest of the project. Add new apps here.
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+activity = { msg = "Core must not depend on other project apps." }
+article = { msg = "Core must not depend on other project apps." }
+blog = { msg = "Core must not depend on other project apps." }
+book = { msg = "Core must not depend on other project apps." }
+home = { msg = "Core must not depend on other project apps." }
+patterns = { msg = "Core must not depend on other project apps." }
+search = { msg = "Core must not depend on other project apps." }
 
 [tool.pytest]
 addopts = ["--reuse-db"]
