@@ -5,11 +5,14 @@
     <head>
         <meta charset="utf-8" />
         <meta name="color-scheme" content="light dark" data-theme-target="scheme" />
+        <meta name="theme-color" content="#1a1a1a" media="(prefers-color-scheme: dark)" data-theme-target="darkColor" />
+        <meta name="theme-color" content="#f9f9f9" />
         <script>
             try {
                 const theme = localStorage.getItem("theme");
                 if (theme === "light" || theme === "dark") {
                     document.querySelector('meta[name="color-scheme"]').content = theme;
+                    document.querySelector('meta[name="theme-color"]').media = theme === "dark" ? "all" : "not all";
                 }
             } catch { /* Follow the system when storage is unavailable. */ }
         </script>

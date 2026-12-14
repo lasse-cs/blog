@@ -13,7 +13,7 @@
             </div>
             <div class="article__list" data-gap="lg">
                 {% for date_key, activities in activities_by_day.items %}
-                    <h2>{{ date_key }}</h2>
+                    <h2><time datetime="{{ date_key|date:'Y-m-d' }}">{{ date_key }}</time></h2>
                     <ul class="unstyled-list">
                         {% for activity in activities %}
                             {% with activity.get_activity_url as activity_url %}

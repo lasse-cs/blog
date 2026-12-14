@@ -5,9 +5,9 @@
         <header class="article-card__header flex-column" data-gap="sm">
             <h2><a href="{% pageurl article %}" class="header__link">{{ article.title }}</a></h2>
             {% if article.first_published_at %}
-                <p class="text-small article__date">
-                    {{ article.first_published_at|date:"M j, Y"}}
-                </p>
+                <time class="text-small article__date" datetime="{{ article.first_published_at|date:'c' }}">
+                    {{ article.first_published_at|date:"M j, Y" }}
+                </time>
             {% endif %}
         </header>
         <div class="article-card__body">

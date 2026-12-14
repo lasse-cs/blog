@@ -1,8 +1,8 @@
 {% load custom_tags wagtailcore_tags %}
 
-<div class="nav__wrapper" data-gap="lg" data-controller="nav">
+<div class="nav__wrapper" data-gap="lg" data-controller="nav" data-action="keydown.esc->nav#close">
     {% if menu_items %}
-        <button aria-controls="main-nav" aria-expanded="false" class="nav__button grid-center" data-nav-target="button" data-action="nav#toggle">
+        <button hidden type="button" aria-controls="main-nav" aria-expanded="false" class="nav__button grid-center" data-nav-target="button" data-action="nav#toggle">
             <span class="visually-hidden">Menu</span>
             {% svg_icon 'bars' class_name="nav__icon" %}
         </button>
@@ -18,7 +18,7 @@
             </ol>
         </nav>
     {% endif %}
-    <button type="button" class="nav__button grid-center" id="theme-toggle" data-theme-target="button" data-action="theme#toggle">
+    <button hidden type="button" class="nav__button grid-center" id="theme-toggle" data-theme-target="button" data-action="theme#toggle">
         <span class="visually-hidden" data-theme-target="label">Toggle theme</span>
         {% svg_icon 'theme' class_name="nav__icon" %}
     </button>

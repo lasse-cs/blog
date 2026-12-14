@@ -189,7 +189,8 @@
       text-decoration-thickness: 2px;
     }
 
-    a:focus-visible {
+    a:focus-visible,
+    button:focus-visible {
       outline: 2px solid var(--primary);
       outline-offset: 2px;
     }
@@ -497,11 +498,13 @@
   }
 
   .site-header {
+    flex-wrap: wrap;
     border-block-end: 1px solid var(--border-color);
     padding-block: 2rem;
     margin-block-end: 2rem;
-    margin-inline: -2px;
-    padding-inline: 2px;
+    /* Leave room for the link's focus outline and offset inside the clip. */
+    margin-inline: -4px;
+    padding-inline: 4px;
 
     display: flex;
     justify-content: space-between;
@@ -572,12 +575,15 @@
     --link-color: var(--text);
   }
 
-  #main-nav {
+  [aria-controls="main-nav"]:not([hidden]) ~ #main-nav {
     @media (width < 768px) {
       display: none;
       opacity: 0;
       transition: opacity 1s, display 1s, translate 1s;
       transition-behavior: allow-discrete;
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
       translate: 100% 0;
 
       position: absolute;
@@ -599,6 +605,10 @@
   }
 
   .nav__button {
+    &[hidden] {
+      display: none;
+    }
+
     position: relative;
     z-index: 100;
     cursor: pointer;
@@ -609,9 +619,12 @@
     --icon-color: var(--text);
 
     &:hover, &:focus-visible {
-      outline: var(--border-color) solid 1px;
       --border-color: var(--primary);
       --icon-color: var(--primary);
+    }
+
+    &:hover:not(:focus-visible) {
+      outline: var(--border-color) solid 1px;
     }
 
     height: max-content;

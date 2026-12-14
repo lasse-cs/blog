@@ -1,9 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller<HTMLHtmlElement> {
-    static targets = ["scheme", "button", "label"];
+    static targets = ["scheme", "darkColor", "button", "label"];
 
     declare readonly schemeTarget: HTMLMetaElement;
+    declare readonly darkColorTarget: HTMLMetaElement;
+    declare readonly hasButtonTarget: boolean;
     declare readonly buttonTarget: HTMLButtonElement;
     declare readonly labelTarget: HTMLSpanElement;
     declare readonly hasLabelTarget: boolean;
@@ -12,10 +14,12 @@ export default class extends Controller<HTMLHtmlElement> {
 
     connect() {
         this.updateLabel();
+        if (this.hasButtonTarget) this.buttonTarget.hidden = false;
         this.system.addEventListener("change", this.updateLabel);
     }
 
     disconnect() {
+        if (this.hasButtonTarget) this.buttonTarget.hidden = true;
         this.system.removeEventListener("change", this.updateLabel);
     }
 
@@ -72,6 +76,7 @@ export default class extends Controller<HTMLHtmlElement> {
 
     private applyTheme(theme: string | null) {
         this.schemeTarget.content = theme === "light" || theme === "dark" ? theme : "light dark";
+        this.darkColorTarget.media = theme === "dark" ? "all" : theme === "light" ? "not all" : this.system.media;
         this.updateLabel();
     }
 }
