@@ -92,8 +92,10 @@
 
 @layer base {
     :root {
+        --crimson-dark: rgb(184, 16, 50);
         --crimson: rgb(220, 20, 60);
         --crimson-light: rgb(247, 71, 71);
+        --crimson-lighter: rgb(255, 112, 112);
 
         --white: #ffffff;
 
@@ -109,12 +111,11 @@
         --border-radius-large: 1rem;
 
         --primary: light-dark(var(--crimson), var(--crimson-light));
-        --primary-light: light-dark(var(--crimson-light), var(--crimson));
+        --tag-color: light-dark(var(--crimson-dark), var(--crimson-lighter));
         --background: light-dark(var(--gray-light), var(--black));
         --background-subtle: light-dark(var(--white), var(--gray-even-darker));
         --border-color: light-dark(var(--gray), var(--gray-dark));
 
-        --text-primary-contrast: var(--gray-light);
         --text-dark: light-dark(var(--gray-very-dark), var(--gray-light));
         --text: light-dark(var(--gray-dark), var(--gray));
 
@@ -173,17 +174,24 @@
     a {
       --link-color: var(--primary);
       --link-hover-color: var(--primary);
-      --link-decoration: none;
+      --link-decoration: underline;
       --link-hover-decoration: underline;
 
       color: var(--link-color);
       text-decoration: var(--link-decoration);
+      text-underline-offset: 0.15em;
       transition: color 0.25s;
     }
 
     a:hover, a:focus-visible {
       color: var(--link-hover-color);
       text-decoration: var(--link-hover-decoration);
+      text-decoration-thickness: 2px;
+    }
+
+    a:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
     }
 }
 
@@ -278,6 +286,7 @@
   }
 
   .arrow-link {
+    --link-decoration: none;
     display: inline-flex;
     gap: var(--gap-xs);
     transition: gap 0.25s;
@@ -525,6 +534,7 @@
   }
 
   .social__link {
+    --link-decoration: none;
     --link-color: var(--text);
     --icon-color: var(--link-color);
 
@@ -558,6 +568,7 @@
   }
 
   .nav__link {
+    --link-decoration: none;
     --link-color: var(--text);
   }
 
@@ -637,6 +648,7 @@
   }
 
   .brand-link {
+    --link-decoration: none;
     --link-color: var(--text-dark);
     --link-hover-decoration: none;
 
@@ -648,6 +660,7 @@
   }
 
   .header__link {
+    --link-decoration: none;
     --link-color: var(--text-dark);
     --link-hover-decoration: none;
   }
@@ -662,6 +675,8 @@
   }
 
   .pagination__link {
+    --link-decoration: none;
+
     &.active {
       --link-decoration: underline;
     }
@@ -777,24 +792,27 @@
   }
 
   .tag {
-    padding: 0.2rem 1rem 0.3rem 1rem;
-    background-color: var(--primary);
+    display: inline-block;
+    padding: 0.15rem 0.75rem;
+    background-color: var(--background-subtle);
+    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
     border-radius: var(--border-radius-large);
+    font-size: 0.9rem;
     font-weight: 600;
-    color: var(--text-primary-contrast);
-    box-shadow: 0 2px 8px var(--shadow-color);
+    color: var(--tag-color);
 
     transition: background-color 0.25s;
   }
 
   .tag__link {
-    --link-color: var(--text-primary-contrast);
-    --link-hover-color: var(--text-primary-contrast);
+    --link-decoration: none;
+    --link-hover-decoration: none;
     display: inline-block;
+    border-radius: var(--border-radius-large);
   }
 
-  .tag__link:hover .tag, .tag__link:focus-visible .tag{
-    background-color: var(--primary-light);
+  .tag__link:hover .tag, .tag__link:focus-visible .tag {
+    background-color: color-mix(in srgb, currentColor 8%, var(--background-subtle));
   }
 
   input[type="search"] {
