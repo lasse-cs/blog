@@ -1,13 +1,7 @@
 {% extends "patterns/base.html" %}
-{% load static wagtailroutablepage_tags %}
 
 {% block feed %}
-    <link
-        rel="alternate"
-        type="application/rss+xml"
-        title="{{ page.feed_title }}"
-        href="{% routablepageurl page 'rss' %}"
-    />
+    {% include "patterns/feeds/links.html" %}
 {% endblock feed %}
 
 {% block body_class %}template-articleindexpage{% endblock %}

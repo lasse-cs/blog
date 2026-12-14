@@ -217,11 +217,36 @@ def check_link_in_head(client, base_url):
             raise CheckError(
                 f"{base_url}: missing {media_type} link to {href} in <head>"
             )
-        check_endpoint(client, base_url, href, media_type)
+        resource = check_endpoint(client, base_url, href, media_type)
+        if rel == "alternate":
+            check_feed(resource, media_type)
 
     console.print(
         f"PASS {base_url} advertises discovery links in <head>", style="green"
     )
+
+
+def check_feed(response, media_type):
+    try:
+        root = ElementTree.fromstring(response.content)
+    except ElementTree.ParseError as error:
+        raise CheckError(f"{response.url}: invalid feed XML: {error}") from error
+
+    if media_type == "application/rss+xml":
+        if root.tag != "rss" or root.find("channel") is None:
+            raise CheckError(f"{response.url}: expected an RSS channel")
+    else:
+        atom = "{http://www.w3.org/2005/Atom}"
+        if root.tag != f"{atom}feed":
+            raise CheckError(f"{response.url}: expected an Atom feed")
+        if not root.findtext(f"{atom}author/{atom}name", "").strip():
+            raise CheckError(f"{response.url}: missing Atom feed author")
+        for entry in root.findall(f"{atom}entry"):
+            if not entry.findtext(f"{atom}updated", "").strip():
+                title = entry.findtext(f"{atom}title", "(untitled)")
+                raise CheckError(f"{response.url}: missing updated date for {title!r}")
+
+    console.print(f"PASS {response.url} contains feed XML", style="green")
 
 
 def check_color_scheme(client, base_url):

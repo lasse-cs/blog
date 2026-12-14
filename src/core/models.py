@@ -5,6 +5,7 @@ from django.core.exceptions import ImproperlyConfigured
 from django.db import models
 from django.template.response import TemplateResponse
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.decorators import method_decorator
 from django.utils.feedgenerator import Atom1Feed
 from django.views.decorators.vary import vary_on_headers
@@ -65,8 +66,32 @@ class BaseRSSFeed(Feed):
 class BaseAtomFeed(BaseRSSFeed):
     feed_type = Atom1Feed
 
+    def author_name(self, obj):
+        if name := self.item_author_name(obj):
+            return name
+        site = obj.get_site()
+        return (site and site.site_name) or obj.feed_title()
+
+    def items(self, obj):
+        return super().items(obj).prefetch_related("owner")
+
+    def item_author_name(self, item):
+        # Entries without a public name inherit the feed author.
+        if item.owner:
+            return item.owner.get_full_name().strip() or None
+        return None
+
     def subtitle(self, obj):
         return self.description(obj)
+
+    def item_updateddate(self, item):
+        # Atom requires an updated timestamp even for undated imports.
+        return (
+            item.last_published_at
+            or item.first_published_at
+            or item.latest_revision_created_at
+            or timezone.now()
+        )
 
 
 class FeedMixin:

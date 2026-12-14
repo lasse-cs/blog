@@ -1,0 +1,4 @@
+{% load wagtailroutablepage_tags %}
+
+<link rel="alternate" type="application/rss+xml" title="{{ page.feed_title }} (RSS)" href="{% routablepageurl page 'rss' %}">
+<link rel="alternate" type="application/atom+xml" title="{{ page.feed_title }} (Atom)" href="{% routablepageurl page 'atom' %}">

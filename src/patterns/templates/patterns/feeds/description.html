@@ -1,7 +1,9 @@
 {% load wagtailcore_tags %}
 
-{% if obj.search_description %}
-    {{ obj.search_description }}
-{% else %}
+{% if obj.search_description.strip %}
+    {{ obj.search_description.strip }}
+{% elif obj.intro.strip %}
     {{ obj.intro|richtext }}
+{% else %}
+    {{ obj.feed_title }}
 {% endif %}
