@@ -436,6 +436,10 @@
 
     .til {
       flex: 1 1 calc((100% - var(--gap)) / 2);
+
+      @media (width < 768px) {
+        flex-basis: 100%;
+      }
     }
   }
 
