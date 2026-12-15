@@ -1,7 +1,6 @@
-{% load custom_tags wagtailcore_tags wagtail_cache menu_tags %}
+{% load breadcrumb_tags custom_tags wagtail_cache menu_tags %}
 
 <header class="site-header">
-    {% wagtail_site as current_site %}
     <!-- Header -->
     <div>
         <!-- Home Link -->
@@ -14,4 +13,5 @@
     {% wagtailcache 3600 main_menu current_site.pk %}
         {% main_menu current_site %}
     {% endwagtailcache %}
+    {% render_breadcrumbs breadcrumbs %}
 </header>

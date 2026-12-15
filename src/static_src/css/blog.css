@@ -501,6 +501,53 @@
     grid-area: intro;
   }
 
+  .breadcrumbs {
+    position: absolute;
+    inset-inline: 4px;
+    inset-block-end: 0.5rem;
+  }
+
+  .breadcrumbs ol {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+
+  .breadcrumbs li {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .breadcrumbs li + li::before {
+    content: "";
+    display: inline-block;
+    width: 0.45em;
+    height: 0.45em;
+    margin-inline: 0.8em;
+    border-block-start: 1px solid;
+    border-inline-end: 1px solid;
+    flex: none;
+    transform: rotate(45deg);
+    opacity: 0.7;
+  }
+
+  .breadcrumbs a,
+  .breadcrumbs [aria-current] {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .breadcrumbs [aria-current] {
+    color: light-dark(#555, #bbb);
+  }
+
   .site-header {
     flex-wrap: wrap;
     border-block-end: 1px solid var(--border-color);

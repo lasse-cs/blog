@@ -33,7 +33,23 @@ def test_article(client, root_page, django_user_model):
         first_published_at=timezone.now(),
         last_published_at=timezone.now(),
     )
-    url, (page, post) = metadata(client, article, {"utm_source": "feed"})
+    url, (page, post, trail) = metadata(client, article, {"utm_source": "feed"})
+    assert trail["@type"] == "BreadcrumbList"
+    assert page["breadcrumb"] == {"@id": trail["@id"]}
+    items = trail["itemListElement"]
+    assert [item["position"] for item in items] == [1, 2, 3]
+    assert [item["name"] for item in items] == [
+        "Home",
+        article.get_parent().title,
+        article.title,
+    ]
+    assert items[-1]["item"] == url
+    soup = BeautifulSoup(client.get(article.url).content, "html.parser")
+    crumbs = soup.select('header.site-header nav[aria-label="Breadcrumb"] > ol > li')
+    assert [li.get_text(strip=True) for li in crumbs] == [i["name"] for i in items]
+    assert [li.a["href"] for li in crumbs[:-1]] == [i["item"] for i in items[:-1]]
+    assert crumbs[-1].select_one('span[aria-current="page"]') is not None
+    assert crumbs[-1].a is None
     assert url == page["@id"] == article.full_url
     assert post["mainEntityOfPage"]["@id"] == url
     assert post["@type"] == "BlogPosting"
@@ -48,7 +64,8 @@ def test_til_override(client, root_page):
     url = "https://example.org/post/?a=1&b=2"
     til = TILPage(title="Tip", slug="tip", canonical_url=url)
     root_page.add_child(instance=til)
-    canonical, (_, post) = metadata(client, til)
+    canonical, (_, post, trail) = metadata(client, til)
+    assert trail["itemListElement"][-1]["item"] == url
     assert canonical == url
     assert post["@id"] == url + "#post"
 
@@ -75,7 +92,8 @@ def test_index_pagination(client, root_page):
     index = ArticleIndexPageFactory(parent=root_page)
     for i in range(index.per_page + 3):
         ArticlePageFactory(parent=index, title=f"Post {i}")
-    url, (page,) = metadata(client, index, {"page": "999", "utm_source": "x"})
+    url, (page, trail) = metadata(client, index, {"page": "999", "utm_source": "x"})
+    assert trail["itemListElement"][-1]["item"] == url
     assert page["url"] == url == index.full_url + "?page=2"
 
 

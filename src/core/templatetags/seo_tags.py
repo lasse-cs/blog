@@ -52,17 +52,17 @@ def post_node(page, url):
 
 
 @register.simple_tag
-def structured_data(page, site, url, image_url=""):
-    if not url:
+def structured_data(page, site, url, image_url="", breadcrumbs=()):
+    if not url or (not page and not breadcrumbs):
         return ""
 
     node = {
         "@type": "WebPage",
         "@id": url,
         "url": url,
-        "name": page.title,
+        "name": page.title if page else breadcrumbs[-1].name,
     }
-    if page.search_description:
+    if page and page.search_description:
         node["description"] = page.search_description
     graph = [node]
     kind = getattr(page, "schema_type", None)
@@ -80,6 +80,25 @@ def structured_data(page, site, url, image_url=""):
         if image_url:
             post["image"] = image_url
         graph.append(post)
+
+    if breadcrumbs:
+        breadcrumb_id = f"{url}#breadcrumb"
+        node["breadcrumb"] = {"@id": breadcrumb_id}
+        graph.append(
+            {
+                "@type": "BreadcrumbList",
+                "@id": breadcrumb_id,
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": i,
+                        "name": item.name,
+                        "item": item.url,
+                    }
+                    for i, item in enumerate(breadcrumbs, start=1)
+                ],
+            }
+        )
 
     # Escape HTML delimiters before embedding JSON in a script raw-text element.
     data = json.dumps({"@context": "https://schema.org", "@graph": graph})

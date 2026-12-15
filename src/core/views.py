@@ -17,11 +17,13 @@ def tagged_pages(request, tag_slug):
     )
     page_number = request.GET.get("page", 1)
     page, page_range = paginate(page_number, taggable_pages)
+    title = f'Items tagged: "{tag.name}"'
     context = {
         "canonical_path": request.path,
         "pagination_page": page,
         "page_range": page_range,
         "tag": tag,
-        "og_title": f'Items tagged: "{tag.name}"',
+        "og_title": title,
+        "breadcrumb_title": title,
     }
     return render(request, "patterns/pages/core/tagged_pages.html", context)

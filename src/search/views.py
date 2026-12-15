@@ -29,6 +29,7 @@ def search(request):
         request,
         "patterns/pages/search/search.html",
         {
+            "breadcrumb_title": "Search",
             "search_query": search_query,
             "pagination_page": page,
             "page_range": page_range,

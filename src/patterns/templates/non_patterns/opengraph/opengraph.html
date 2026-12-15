@@ -22,8 +22,6 @@
     <meta property="og:type" content="website">
 {% endif %}
 
-{% wagtail_site as current_site %}
-{% canonical_url current_site as canonical %}
 {% if canonical %}
     <link rel="canonical" href="{{ canonical }}">
     <meta property="og:url" content="{{ canonical }}">
@@ -42,6 +40,6 @@
     <meta name="image" property="og:image" content="{{ image_url }}">
 {% endif %}
 
-{% if page and canonical %}
-    {% structured_data page current_site canonical image_url %}
+{% if canonical %}
+    {% structured_data page current_site canonical image_url breadcrumbs %}
 {% endif %}
