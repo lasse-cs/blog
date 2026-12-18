@@ -1,13 +1,14 @@
 {% load code_tags wagtail_cache %}
 
-{% wagtailcache value.cache_timeout code_block value.cache_key %}
+{% wagtailcache value.cache_timeout code_block_v2 value.cache_key %}
     <figure class="code-block" data-controller="clipboard" data-clipboard-copied-class="code-block--copied" data-language="{{ value.language }}">
         <div class="code-block__header">
             <figcaption class="code-block__language">{{ value.language_label }}{% if value.filename %} · {{ value.filename }}{% endif %}</figcaption>
-            <button type="button" class="code-block__copy" data-action="clipboard#copy">
+            <button type="button" class="code-block__copy" data-action="clipboard#copy" aria-label="Copy code">
                 <span class="code-block__copy-label">Copy</span>
                 <span class="code-block__copy-label-success">Copied</span>
             </button>
+            <span class="visually-hidden" role="status" data-clipboard-target="status"></span>
         </div>
         <pre class="code-block__pre"><code class="code-block__code" data-clipboard-target="source">{{ value.code|highlight_code:value.language }}</code></pre>
     </figure>

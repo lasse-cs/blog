@@ -16,12 +16,13 @@
                             {{ page.first_published_at|date:"M j, Y" }}
                         </time>
                     {% endif %}
-                    <div class="article__actions">
-                        <button data-controller="clipboard" data-action="clipboard#copy" class="copy__button flex center-inline" data-gap="xs" data-clipboard-copied-class="copy__success">
+                    <div class="article__actions" data-controller="clipboard" data-clipboard-copied-class="copy__success">
+                        <button type="button" data-action="clipboard#copy" class="copy__button flex center-inline" data-gap="xs">
                             {% svg_icon "link" class_name="copy__icon copy__icon__link" %}
                             {% svg_icon "check" class_name="copy__icon copy__icon__success" %}
                             Copy Link
                         </button>
+                        <span class="visually-hidden" role="status" data-clipboard-target="status"></span>
                     </div>
                 </div>
                 <div class="article__intro">
