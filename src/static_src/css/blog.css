@@ -729,13 +729,21 @@
     --link-hover-decoration: none;
   }
 
-  .pagination {
-    display: flex;
-    align-items: center;
-  }
-
+  .pagination,
   .pagination__list {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pagination .arrow-link,
+  .pagination__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
   }
 
   .pagination__link {
