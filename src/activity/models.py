@@ -7,6 +7,7 @@ from django.utils import timezone
 
 class ActivityActions(models.TextChoices):
     PUBLISHED = ("published", "Published")
+    UPDATED = ("updated", "Updated")
 
 
 class ActivityManager(models.Manager):
