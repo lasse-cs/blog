@@ -3,12 +3,24 @@ from django.urls import reverse
 from pytest_django.asserts import assertContains, assertNotContains, assertTemplateUsed
 
 from core.models import PageTag
+from core.templatetags.tag_tags import tag_list
 from core.test.factories import PageWithTagsFactory
 
 pytestmark = [
     pytest.mark.django_db,
     pytest.mark.usefixtures("site"),
 ]
+
+
+def test_tag_list_only_includes_tags_on_live_public_pages(root_page):
+    PageTag.objects.create(name="unused", slug="unused")
+    PageWithTagsFactory(parent=root_page, title="First", tags=["shared"])
+    PageWithTagsFactory(parent=root_page, title="Second", tags=["shared"])
+    PageWithTagsFactory(
+        parent=root_page, title="Draft", live=False, tags=["shared", "draft"]
+    )
+
+    assert list(tag_list().values_list("name", flat=True)) == ["shared"]
 
 
 def test_page_tag_absolute_url():
