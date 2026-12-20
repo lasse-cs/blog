@@ -1047,3 +1047,41 @@
   .code-block .l { color: light-dark(#111, #a5d6ff); }
   .code-block :is(.ld, .py) { color: light-dark(#111, #79c0ff); }
 }
+
+@media screen {
+  @supports not (transform: scaleX(attr(data-position type(<number>), 0))) {
+    .reading-progress {
+      display: none;
+    }
+  }
+
+  [data-controller~="reading-progress"] {
+    --reading-progress: attr(data-reading-progress-fraction-value type(<number>), 0);
+  }
+
+  .reading-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    height: 4px;
+    pointer-events: none;
+    background: color-mix(in srgb, currentColor 15%, transparent);
+  }
+
+  .reading-progress::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--primary);
+    transform-origin: left;
+    transform: scaleX(var(--reading-progress));
+  }
+
+  .reading-progress > span {
+    position: absolute;
+    inset-block: 0;
+    left: calc(attr(data-position type(<number>), 0) * 100%);
+    width: 3px;
+    translate: -50% 0;
+    background: var(--background);
+  }
+}
