@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.contrib.auth.decorators import user_passes_test
-from django.http import FileResponse
+from django.http import FileResponse, Http404
 from django.shortcuts import render
 from django.urls import reverse
 from django.views.decorators.cache import cache_control, cache_page
@@ -49,3 +49,7 @@ def robots_txt(request):
 @user_passes_test(lambda u: u.is_superuser)
 def error_500_test(request):
     raise Exception("This is a test exception")  # noqa: TRY002
+
+
+def disable_view(request, *args, **kwargs):
+    raise Http404

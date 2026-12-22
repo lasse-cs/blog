@@ -51,6 +51,7 @@ if settings.DEBUG:
         urlpatterns += debug_toolbar_urls()
 
 urlpatterns = urlpatterns + [
+    path("_util/login/", blog_views.disable_view),
     # For anything not caught by a more specific rule above, hand over to
     # Wagtail's page serving mechanism. This should be the last pattern in
     # the list:
