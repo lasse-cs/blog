@@ -1,5 +1,4 @@
 import { Controller } from "@hotwired/stimulus";
-
 import * as d3 from "d3";
 
 type Task = {
@@ -7,86 +6,111 @@ type Task = {
     label: string;
     duration: number;
     start: number;
-}
+};
 
 export default class extends Controller {
-    static targets = [ "svgContainer" ];
-
-    private margin = { top: 50, left: 50, bottom: 20, right: 50 };
-    private width = 500;
-    private height = 200;
-
+    static targets = ["svgContainer"];
 
     declare readonly svgContainerTarget: HTMLElement;
+    private observer?: ResizeObserver;
 
     connect() {
-        const dataScript = this.element.querySelector('script[type="application/json"]');
-                if (!dataScript) {
-            return;
-        }
+        const data = this.element.querySelector('script[type="application/json"]');
+        if (!data) return;
 
-        const tasks: Task[] = JSON.parse(dataScript.textContent);
+        const tasks: Task[] = JSON.parse(data.textContent);
+        if (!tasks.length) return;
 
-        const svg = d3.select(this.svgContainerTarget)
-            .append("svg")
-            .attr("viewBox", `0 0 ${this.width} ${this.height}`);
+        let previousWidth = 0;
+        this.observer = new ResizeObserver(([entry]) => {
+            const width = Math.floor(entry.contentRect.width);
+            if (width === previousWidth) return;
+            previousWidth = width;
+            if (width > 0) this.render(tasks, width);
+        });
+        this.observer.observe(this.svgContainerTarget);
+    }
 
-        const innerHeight = this.height - this.margin.bottom - this.margin.top;
-        const innerWidth = this.width - this.margin.left - this.margin.right; 
+    disconnect() {
+        this.observer?.disconnect();
+    }
 
-        const innerChart = svg
-            .append("g")
-            .attr("transform", `translate(${this.margin.left}, ${this.margin.top})`);
-
-        const timeExtent = [0, d3.max(tasks.map(d => d.start + d.duration)) || 0]
-        const timeScale = d3.scaleLinear()
-            .domain(timeExtent)
-            .range([0, innerWidth]);
-        const timeAxis = d3.axisTop(timeScale).tickSize(0).ticks(timeExtent[1] + 1)
-        innerChart.append("g")
-            .attr("class", "gantt__axis")
-            .call(timeAxis);
-        innerChart.append("text")
-            .text("Time")
-            .attr("transform", `translate(${innerWidth / 2}, -30)`)
-            .attr("class", "gantt__axis__label")
-            .attr("text-align", "middle")
-            .attr("fill", "currentColor")
-            .attr("font-size", 10);
-
-
-        const workers = [...new Set(tasks.map(d => d.worker))].sort()
-        const workerScale = d3.scaleBand<Number>()
+    private render(tasks: Task[], width: number) {
+        const workers = [...new Set(tasks.map(d => d.worker))].sort(d3.ascending);
+        const end = d3.max(tasks, d => d.start + d.duration) ?? 0;
+        const top = 32;
+        const height = workers.length * 44;
+        const worker = d3.scaleBand<number>()
             .domain(workers)
-            .range([0, innerHeight])
-            .paddingInner(0.2)
-            .paddingOuter(0.1);
-        const workerAxis = d3.axisLeft(workerScale).tickFormat(value => `Worker ${value}`).tickSize(0);
-        innerChart.append("g").attr("class", "gantt__axis").call(workerAxis);
+            .range([0, height])
+            .paddingInner(0.16)
+            .paddingOuter(0.08);
 
-        const boxesAndLabels = innerChart
-            .selectAll("g .task")
-            .data(tasks)
-            .join("g")
-            .attr("transform", d => `translate(${timeScale(d.start) + 2}, ${workerScale(d.worker)})`)
-            .attr("class", "task");
+        const container = this.svgContainerTarget;
+        container.replaceChildren();
+        const svg = d3.select(container).append("svg")
+            .attr("role", "img")
+            .attr("height", top + height);
+        svg.append("title").text("Task schedule by worker");
+        svg.append("desc").text(tasks.map(d =>
+            `Worker ${d.worker}: ${d.label} from ${d.start} to ${d.start + d.duration}.`
+        ).join(" "));
 
-        boxesAndLabels
-            .append("rect")
-            .attr("width", d => timeScale(d.duration) - 4)
-            .attr("height", workerScale.bandwidth())
-            .attr("rx", 5)
-            .attr("ry", 5)
-            .attr("class", "task__box");
+        const plot = svg.append("g");
+        const names = plot.append("g").selectAll<SVGTextElement, number>("text")
+            .data(workers).join("text")
+            .attr("class", "gantt__worker")
+            .attr("x", -12)
+            .attr("y", d => worker(d)! + worker.bandwidth() / 2)
+            .attr("text-anchor", "end")
+            .attr("dominant-baseline", "middle")
+            .text(d => `Worker ${d}`);
+        const left = Math.ceil(d3.max(names.nodes(), node => node.getComputedTextLength()) ?? 0) + 14;
+        plot.attr("transform", `translate(${left}, ${top})`);
 
-        boxesAndLabels
-            .append("text")
-            .text(d => d.label)
-            .attr("y", workerScale.bandwidth() / 2)
-            .attr("x", d => timeScale(d.duration) / 2 - 2)
-            .attr("class", "task__label")
+        const lanes = plot.append("g").selectAll("rect")
+            .data(workers).join("rect")
+            .attr("class", "gantt__lane")
+            .attr("y", d => worker(d)!)
+            .attr("height", worker.bandwidth())
+            .attr("rx", 4);
+        const axis = plot.append("g").attr("class", "gantt__axis");
+        const bars = plot.append("g").selectAll("g")
+            .data(tasks).join("g");
+        const boxes = bars.append("rect")
+            .attr("class", "gantt__box")
+            .attr("height", worker.bandwidth())
+            .attr("rx", 4);
+        const labels = bars.append("text")
+            .attr("class", "gantt__label")
+            .attr("y", worker.bandwidth() / 2)
             .attr("dominant-baseline", "middle")
             .attr("text-anchor", "middle")
-            .attr("fill", "currentColor");
+            .text(d => d.label);
+
+        // Keep the time scale proportional even when a short task needs extra room.
+        const minUnit = d3.max(labels.nodes(), (node, i) =>
+            tasks[i].duration > 0 ? (node.getComputedTextLength() + 12) / tasks[i].duration : 0
+        ) ?? 0;
+        const right = Math.max(14, String(end).length * 5);
+        const plotWidth = Math.max(width - left - right, Math.ceil(minUnit * end), 64);
+        const time = d3.scaleLinear().domain([0, end]).range([0, plotWidth]);
+        svg.attr("width", left + plotWidth + right);
+        lanes.attr("width", plotWidth);
+
+        const tickCount = Math.max(1, Math.min(end, Math.floor(plotWidth / 36)));
+        const ticks = time.ticks(tickCount).filter(t => time(end) - time(t) >= 24);
+        ticks.push(end);
+        axis.call(d3.axisTop(time).tickValues(ticks).tickSize(-height).tickPadding(8));
+        plot.append("text")
+            .attr("class", "gantt__time")
+            .attr("text-anchor", "end")
+            .attr("x", -12)
+            .attr("y", -8)
+            .text("Time");
+
+        bars.attr("transform", d => `translate(${time(d.start)}, ${worker(d.worker)})`);
+        boxes.attr("x", 1.5).attr("width", d => Math.max(0, time(d.duration) - 3));
+        labels.attr("x", d => time(d.duration) / 2);
     }
 }

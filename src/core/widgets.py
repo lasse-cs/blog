@@ -18,11 +18,15 @@ class SchedDemoWidget:
         return {
             "tasks": [
                 {"worker": 1, "label": "C", "duration": 3, "start": 0},
-                {"worker": 1, "label": "A", "duration": 1, "start": 3},
-                {"worker": 2, "label": "F", "duration": 6, "start": 3},
-                {"worker": 1, "label": "B", "duration": 2, "start": 4},
-                {"worker": 1, "label": "D", "duration": 4, "start": 6},
-                {"worker": 1, "label": "E", "duration": 5, "start": 10},
+                {"worker": 2, "label": "D", "duration": 4, "start": 0},
+                {"worker": 3, "label": "E", "duration": 5, "start": 0},
+                {"worker": 1, "label": "B", "duration": 2, "start": 3},
+                {"worker": 4, "label": "G", "duration": 7, "start": 3},
+                {"worker": 5, "label": "H", "duration": 8, "start": 3},
+                {"worker": 2, "label": "F", "duration": 6, "start": 4},
+                {"worker": 1, "label": "I", "duration": 9, "start": 5},
+                {"worker": 3, "label": "J", "duration": 10, "start": 5},
+                {"worker": 1, "label": "A", "duration": 1, "start": 15},
             ]
         }
 

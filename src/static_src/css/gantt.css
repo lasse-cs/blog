@@ -1,15 +1,43 @@
 @layer components {
   .gantt-svg-container {
-    max-width: 960px;
+    max-inline-size: 960px;
+    overflow-x: auto;
+    margin-block: var(--gap-md);
+
+    svg {
+      display: block;
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+      fill: var(--text-dark);
+    }
   }
 
-  .task__box {
-    fill: var(--background-subtle);
+  .gantt__lane {
+    fill: color-mix(in srgb, var(--text) 7%, transparent);
+  }
+
+  .gantt__box {
+    fill: color-mix(in srgb, var(--primary) 12%, var(--background-subtle));
     stroke: var(--primary);
-    stroke-width: 2px;
   }
 
-  .gantt__axis {
-    stroke-opacity: 0;
+  .gantt__label {
+    font-weight: 600;
+  }
+
+  .gantt__axis,
+  .gantt__time {
+    font-family: inherit;
+    font-size: 0.8125rem;
+    fill: currentColor;
+  }
+
+  .gantt__axis .domain {
+    display: none;
+  }
+
+  .gantt__axis line {
+    stroke: var(--border-color);
+    stroke-dasharray: 3 3;
   }
 }
