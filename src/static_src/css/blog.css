@@ -913,6 +913,20 @@
   .toc {
     margin-bottom: 0.5rem;
   }
+
+  .gantt-svg-container {
+    max-width: 960px;
+  }
+
+  .task__box {
+    fill: var(--background-subtle);
+    stroke: var(--primary);
+    stroke-width: 2px;
+  }
+
+  .gantt__axis {
+    stroke-opacity: 0;
+  }
 }
 
 @layer code {

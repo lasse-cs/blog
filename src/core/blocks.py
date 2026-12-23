@@ -14,6 +14,8 @@ from wagtail.blocks import (
 )
 from wagtail.coreutils import safe_md5
 
+from core.widgets import get_widget, get_widget_choices
+
 
 class HeadingLevelChoices(models.TextChoices):
     H2 = "h2", "h2"
@@ -107,6 +109,24 @@ class CodeBlock(StructBlock):
         value_class = CodeBlockValue
 
 
+class WidgetBlock(StructBlock):
+    widget = ChoiceBlock(choices=get_widget_choices)
+
+    def get_template(self, value=None, context=None):
+        if value and (widget := value.get("widget")):
+            return get_widget(widget).template_name
+        return super().get_template(value, context)
+
+    def get_context(self, value, parent_context=None):
+        context = super().get_context(value, parent_context)
+        if value and (widget := value.get("widget")):
+            context.update(get_widget(widget).get_context())
+        return context
+
+    class Meta:
+        icon = "crosshairs"
+
+
 class ContentBlock(StreamBlock):
     text = RichTextBlock(
         template="patterns/components/streamfield/blocks/text.html",
@@ -120,6 +140,7 @@ class ContentBlock(StreamBlock):
         },
     )
     heading = HeadingBlock()
+    widget = WidgetBlock()
 
 
 class SocialMediaChoices(models.TextChoices):
