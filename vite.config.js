@@ -23,6 +23,8 @@ export default defineConfig({
         rolldownOptions: {
             input: {
                 blog: resolve(__dirname, "src/static_src/js/blog.ts"),
+                activity: resolve(__dirname, "src/static_src/js/activity.ts"),
+                gantt: resolve(__dirname, "src/static_src/js/gantt.ts"),
             },
             output: {
                 entryFileNames: `js/[name].js`,
@@ -30,10 +32,6 @@ export default defineConfig({
                 assetFileNames: `css/[name].css`,
                 codeSplitting: {
                     groups: [
-                        {
-                            name: "stimulus",
-                            test: /node_modules[\\/]@hotwired[\\/]stimulus/,
-                        },
                         {
                             name: "d3",
                             test: /node_modules[\\/]d3(?:[\\/]|-|$)/,
