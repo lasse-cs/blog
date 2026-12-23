@@ -1,39 +1,35 @@
 @layer components {
   .activity-svg-container {
     max-width: 240px;
+
+    .very-low { --day-fill: color-mix(in srgb, var(--crimson) 15%, white); }
+    .low { --day-fill: color-mix(in srgb, var(--crimson) 30%, white); }
+    .medium { --day-fill: color-mix(in srgb, var(--crimson) 45%, white); }
+    .high { --day-fill: var(--crimson); }
+    .very-high { --day-fill: var(--crimson-dark); }
   }
 
   .day__box {
     stroke: var(--border-color);
-    fill: var(--primary);
-
-    &.none {
-      fill-opacity: 0;
-    }
-
-    &.very-low {
-      fill-opacity: 0.2;
-    }
-
-    &.low {
-      fill-opacity: 0.4;
-    }
-
-    &.medium {
-      fill-opacity: 0.6;
-    }
-
-    &.high {
-      fill-opacity: 1;
-    }
-
-    &.very-high {
-      fill-opacity: 1;
-    }
+    fill: var(--day-fill, transparent);
   }
 
+  .day__count,
   .day__label {
     font-family: var(--font-family);
+    text-anchor: middle;
     fill: var(--text);
+  }
+
+  .day__count {
+    font-weight: 700;
+
+    :is(.very-low, .low, .medium) > & {
+      fill: #420619;
+    }
+
+    :is(.high, .very-high) > & {
+      fill: white;
+    }
   }
 }

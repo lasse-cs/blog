@@ -59,6 +59,7 @@ export default class extends Controller {
             .selectAll("g")
             .data(data)
             .join("g")
+            .attr("class", d => getActivityIndicator(d.activities))
             .attr("transform", d => `translate(${xScale(d.activity_date)}, 5)`);
 
         boxAndLabel
@@ -67,17 +68,27 @@ export default class extends Controller {
             .attr("height", squareSize)
             .attr("rx", 5)
             .attr("ry", 5)
-            .attr("class", d => `day__box ${getActivityIndicator(d.activities)}`);
+            .attr("class", "day__box");
+
+        boxAndLabel
+            .append("text")
+            .attr("class", "day__count")
+            .attr("aria-hidden", "true")
+            .attr("x", squareSize / 2)
+            .attr("y", squareSize / 2)
+            .attr("dominant-baseline", "central")
+            .attr("font-size", d => Math.min(14, squareSize / String(d.activities).length))
+            .text(d => d.activities);
 
         boxAndLabel
             .append("text")
             .text(d => days[d.activity_date.getUTCDay()])
             .attr("y", squareSize + 20)
-            .attr("x", squareSize / 2 - 7)
+            .attr("x", squareSize / 2)
             .attr("class", "day__label");
 
         boxAndLabel
-            .append("title")
+            .insert("title", ":first-child")
             .text(d => `${formatDate(d.activity_date)}: ${d.activities}`);
     }
 }
