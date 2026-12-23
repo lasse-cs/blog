@@ -1,0 +1,29 @@
+@layer components {
+  .dag-svg-container {
+    max-inline-size: 960px;
+    margin-block: var(--gap-md);
+    overflow-x: auto;
+
+    svg {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      fill: var(--text-dark);
+    }
+  }
+
+  .dag__node {
+    fill: var(--background-subtle);
+    stroke: var(--primary);
+  }
+
+  .dag__edge {
+    fill: none;
+    stroke: var(--text);
+    stroke-width: 1.5;
+  }
+
+  .dag__arrow {
+    fill: var(--text);
+  }
+}

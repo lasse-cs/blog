@@ -31,4 +31,33 @@ class SchedDemoWidget:
         }
 
 
-widget_registry = {w.identifier: w for w in (SchedDemoWidget,)}
+class SchedDagWidget:
+    identifier = "sched-dag"
+    label = "sched dependencies"
+    template_name = "patterns/widgets/sched_dag.html"
+
+    @classmethod
+    def get_context(cls):
+        # Arrange the schedule's prerequisites in lanes to keep the arrows apart.
+        return {
+            "nodes": [
+                {"label": "D", "column": 0, "row": 0, "requires": []},
+                {"label": "C", "column": 0, "row": 2, "requires": []},
+                {"label": "E", "column": 0, "row": 4, "requires": []},
+                {"label": "B", "column": 1, "row": 3, "requires": ["C"]},
+                {"label": "F", "column": 2, "row": 0, "requires": ["D"]},
+                {"label": "G", "column": 2, "row": 1, "requires": ["C"]},
+                {"label": "H", "column": 2, "row": 2, "requires": ["C"]},
+                {"label": "I", "column": 2, "row": 3, "requires": ["B", "E"]},
+                {"label": "J", "column": 2, "row": 4, "requires": ["E"]},
+                {
+                    "label": "A",
+                    "column": 3,
+                    "row": 2,
+                    "requires": ["F", "G", "H", "I", "J"],
+                },
+            ]
+        }
+
+
+widget_registry = {w.identifier: w for w in (SchedDemoWidget, SchedDagWidget)}

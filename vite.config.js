@@ -24,6 +24,7 @@ export default defineConfig({
             input: {
                 blog: resolve(__dirname, "src/static_src/js/blog.ts"),
                 activity: resolve(__dirname, "src/static_src/js/activity.ts"),
+                dag: resolve(__dirname, "src/static_src/js/dag.ts"),
                 gantt: resolve(__dirname, "src/static_src/js/gantt.ts"),
             },
             output: {

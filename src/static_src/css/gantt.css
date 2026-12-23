@@ -17,7 +17,7 @@
   }
 
   .gantt__box {
-    fill: color-mix(in srgb, var(--primary) 12%, var(--background-subtle));
+    fill: var(--background-subtle);
     stroke: var(--primary);
   }
 
