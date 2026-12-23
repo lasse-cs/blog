@@ -1,7 +1,5 @@
 @layer components {
   .dag-svg-container {
-    max-inline-size: 960px;
-    margin-block: var(--gap-md);
     overflow-x: auto;
 
     svg {

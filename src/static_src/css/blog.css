@@ -349,6 +349,18 @@
 }
 
 @layer components {
+  .widget-block {
+    max-inline-size: 960px;
+    margin-block: var(--gap-md);
+  }
+
+  .widget-block__caption {
+    margin-block-start: var(--gap-sm);
+    font-size: 0.875rem;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
   .skip-to-main:not(:focus) {
     clip: rect(0 0 0 0);
     clip-path: inset(50%);

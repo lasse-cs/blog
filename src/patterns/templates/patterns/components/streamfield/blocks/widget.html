@@ -1,0 +1,8 @@
+{% if widget_template %}
+    <figure class="widget-block">
+        {% include widget_template %}
+        {% if value.caption %}
+            <figcaption class="widget-block__caption">{{ value.caption }}</figcaption>
+        {% endif %}
+    </figure>
+{% endif %}

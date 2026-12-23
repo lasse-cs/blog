@@ -111,20 +111,19 @@ class CodeBlock(StructBlock):
 
 class WidgetBlock(StructBlock):
     widget = ChoiceBlock(choices=get_widget_choices)
-
-    def get_template(self, value=None, context=None):
-        if value and (widget := value.get("widget")):
-            return get_widget(widget).template_name
-        return super().get_template(value, context)
+    caption = CharBlock(required=False, help_text="Shown below the widget.")
 
     def get_context(self, value, parent_context=None):
         context = super().get_context(value, parent_context)
-        if value and (widget := value.get("widget")):
-            context.update(get_widget(widget).get_context())
+        if value and (identifier := value.get("widget")):
+            widget = get_widget(identifier)
+            context.update(widget.get_context())
+            context["widget_template"] = widget.template_name
         return context
 
     class Meta:
         icon = "crosshairs"
+        template = "patterns/components/streamfield/blocks/widget.html"
 
 
 class ContentBlock(StreamBlock):
