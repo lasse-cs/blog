@@ -1,4 +1,5 @@
 import json
+import re
 
 from django.db import models
 from django.utils.encoding import force_bytes
@@ -14,6 +15,7 @@ from wagtail.blocks import (
 )
 from wagtail.coreutils import safe_md5
 
+from core.markdown import markdown_text, richtext_markdown
 from core.widgets import get_widget, get_widget_choices
 
 
@@ -35,6 +37,10 @@ class HeadingBlock(StructBlock):
         help_text="The text for this heading",
         required=True,
     )
+
+    def render_markdown(self, value, context=None):
+        prefix = "#" * int(value["level"][1:])
+        return f"{prefix} {markdown_text(value['heading'])}"
 
     class Meta:
         icon = "title"
@@ -103,6 +109,17 @@ class CodeBlock(StructBlock):
     )
     code = TextBlock(label="Code")
 
+    def render_markdown(self, value, context=None):
+        code = value["code"]
+        longest = max(map(len, re.findall(r"`+", code)), default=0)
+        fence = "`" * max(3, longest + 1)
+        if not code.endswith("\n"):
+            code += "\n"
+        snippet = f"{fence}{value['language']}\n{code}{fence}"
+        if filename := value.get("filename"):
+            return f"{markdown_text(filename)}\n\n{snippet}"
+        return snippet
+
     class Meta:
         icon = "code"
         template = "patterns/components/streamfield/blocks/code.html"
@@ -121,13 +138,41 @@ class WidgetBlock(StructBlock):
             context["widget_template"] = widget.template_name
         return context
 
+    def render_markdown(self, value, context=None):
+        widget = get_widget(value["widget"])
+        label = markdown_text(value.get("caption") or widget.label)
+        page = (context or {}).get("page")
+        if page and page.full_url:
+            return f"[{label}]({page.full_url})"
+        return label
+
     class Meta:
         icon = "crosshairs"
         template = "patterns/components/streamfield/blocks/widget.html"
 
 
-class ContentBlock(StreamBlock):
-    text = RichTextBlock(
+class MarkdownRichTextBlock(RichTextBlock):
+    def deconstruct(self):
+        # Markdown rendering does not change the stored block format.
+        _, args, kwargs = super().deconstruct()
+        return "wagtail.blocks.RichTextBlock", args, kwargs
+
+    def render_markdown(self, value, context=None):
+        return richtext_markdown(value, features=self.features, editor=self.editor)
+
+
+class MarkdownStreamBlock(StreamBlock):
+    def render_markdown(self, value, context=None):
+        parts = []
+        for child in value:
+            part = child.block.render_markdown(child.value, context=context).strip("\n")
+            if part:
+                parts.append(part)
+        return "\n\n".join(parts)
+
+
+class ContentBlock(MarkdownStreamBlock):
+    text = MarkdownRichTextBlock(
         template="patterns/components/streamfield/blocks/text.html",
         preview_value="<b>Rich text</b> content",
     )
@@ -172,8 +217,20 @@ class BaseSidebarItemBlock(StructBlock):
         max_length=60,
     )
 
+    def render_markdown(self, value, context=None):
+        content = self.render_markdown_content(value, context)
+        if not content:
+            return ""
+        return f"## {markdown_text(value['title'])}\n\n{content}"
+
+    def render_markdown_content(self, value, context):
+        return ""
+
 
 class TitledTextBlock(BaseSidebarItemBlock):
+    def render_markdown_content(self, value, context):
+        return richtext_markdown(value["text"])
+
     text = RichTextBlock(
         required=True,
         help_text="The text of this block.",
@@ -186,6 +243,13 @@ class TitledTextBlock(BaseSidebarItemBlock):
 
 
 class SocialBlock(BaseSidebarItemBlock):
+    def render_markdown_content(self, value, context):
+        links = context["settings"]["core"]["SocialMediaLinks"].links
+        return "\n".join(
+            f"- [{markdown_text(link.value['display'])}]({link.value['url']})"
+            for link in links
+        )
+
     class Meta:
         template = "patterns/components/sidebar/blocks/social_block.html"
         icon = "link-external"
@@ -193,6 +257,14 @@ class SocialBlock(BaseSidebarItemBlock):
 
 
 class TagBlock(BaseSidebarItemBlock):
+    def render_markdown_content(self, value, context):
+        from core.templatetags.tag_tags import tag_list
+
+        return " · ".join(
+            f"[{markdown_text(tag.name)}]({tag.get_absolute_url()})"
+            for tag in tag_list().order_by("name")
+        )
+
     class Meta:
         template = "patterns/components/sidebar/blocks/tag_block.html"
         preview_value = {"title": "Tags"}

@@ -1,0 +1,1 @@
+{% if pagination_page.has_previous %}[Newer posts](?page={{ pagination_page.previous_page_number }}&format=md){% endif %}{% if pagination_page.has_previous and pagination_page.has_next %} · {% endif %}{% if pagination_page.has_next %}[Older posts](?page={{ pagination_page.next_page_number }}&format=md){% endif %}

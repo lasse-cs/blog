@@ -1,20 +1,15 @@
 from wagtail.admin.panels import FieldPanel
-from wagtail.contrib.routable_page.models import RoutablePageMixin
 from wagtail.fields import RichTextField, StreamField
 from wagtail.models import Page
 
 from core.models import (
     FeedItemMixin,
-    FeedMixin,
-    MarkdownPageMixin,
-    MarkdownRoutablePageMixin,
+    MarkdownFeedPageMixin,
 )
 from home.blocks import HomePageSidebarBlock
 
 
-class HomePage(
-    MarkdownRoutablePageMixin, FeedMixin, RoutablePageMixin, MarkdownPageMixin, Page
-):
+class HomePage(MarkdownFeedPageMixin, Page):
     schema_type = "WebSite"
 
     intro = RichTextField(
@@ -49,11 +44,3 @@ class HomePage(
             .specific()
             .order_by("-first_published_at")
         )
-
-    def get_context(self, request):
-        context = super().get_context(request)
-        page_number = request.GET.get("page", 1)
-        page, page_range = self.get_paginated_feed_items(page_number)
-        context["pagination_page"] = page
-        context["page_range"] = page_range
-        return context

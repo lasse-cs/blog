@@ -1,34 +1,36 @@
 from django.core.validators import RegexValidator, URLValidator
 from django.db import models
 from wagtail.admin.panels import FieldPanel
-from wagtail.contrib.routable_page.models import RoutablePageMixin
 from wagtail.fields import RichTextField, StreamField
 from wagtail.models import Page
 from wagtail.search import index
 
 from core.blocks import ContentBlock
-from core.models import FeedItemMixin, FeedMixin, TableOfContentsMixin, TaggablePage
+from core.models import (
+    FeedItemMixin,
+    MarkdownFeedPageMixin,
+    MarkdownPageMixin,
+    TableOfContentsMixin,
+    TaggablePage,
+)
 from search.models import SearchItemPageMixin
 
 
-class ArticleIndexPage(FeedMixin, RoutablePageMixin, Page):
+class ArticleIndexPage(MarkdownFeedPageMixin, Page):
     subpage_types = ["article.ArticlePage"]
 
     template = "patterns/pages/article/article_index_page.html"
 
-    def get_context(self, request):
-        context = super().get_context(request)
-        page_number = request.GET.get("page", 1)
-        page, page_range = self.get_paginated_feed_items(page_number)
-        context["pagination_page"] = page
-        context["page_range"] = page_range
-        return context
-
 
 class ArticlePage(
-    TableOfContentsMixin, FeedItemMixin, SearchItemPageMixin, TaggablePage
+    MarkdownPageMixin,
+    TableOfContentsMixin,
+    FeedItemMixin,
+    SearchItemPageMixin,
+    TaggablePage,
 ):
     schema_type = "BlogPosting"
+    markdown_kind = "Article"
     canonical_url = models.URLField(
         max_length=2048,
         blank=True,
@@ -74,6 +76,7 @@ class ArticlePage(
     summary_template = "patterns/components/article/article_summary.html"
     summary_prefetch_related = ("tags",)
     template = "patterns/pages/article/article_page.html"
+    markdown_template = "non_patterns/pages/article/article_page.md"
     track_activity = True
     toc_source_fields = ["body"]
 
@@ -84,6 +87,7 @@ class TILIndexPage(ArticleIndexPage):
 
 
 class TILPage(ArticlePage):
+    markdown_kind = "TIL"
     parent_page_types = ["article.TILIndexPage"]
     summary_template = "patterns/components/article/til_summary.html"
     template = "patterns/pages/article/article_page.html"

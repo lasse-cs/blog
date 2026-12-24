@@ -1,11 +1,9 @@
-from wagtail.blocks import StreamBlock
-
 from activity.blocks import ActivityBlock
-from core.blocks import SocialBlock, TagBlock, TitledTextBlock
+from core.blocks import MarkdownStreamBlock, SocialBlock, TagBlock, TitledTextBlock
 from search.blocks import SearchBlock
 
 
-class HomePageSidebarBlock(StreamBlock):
+class HomePageSidebarBlock(MarkdownStreamBlock):
     text = TitledTextBlock()
     social = SocialBlock()
     activity = ActivityBlock()

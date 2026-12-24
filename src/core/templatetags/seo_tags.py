@@ -51,10 +51,9 @@ def post_node(page, url):
     return post
 
 
-@register.simple_tag
-def structured_data(page, site, url, image_url="", breadcrumbs=()):
+def build_structured_data(page, site, url, image_url="", breadcrumbs=()):
     if not url or (not page and not breadcrumbs):
-        return ""
+        return None
 
     node = {
         "@type": "WebPage",
@@ -100,8 +99,16 @@ def structured_data(page, site, url, image_url="", breadcrumbs=()):
             }
         )
 
+    return {"@context": "https://schema.org", "@graph": graph}
+
+
+@register.simple_tag
+def structured_data(page, site, url, image_url="", breadcrumbs=()):
+    graph = build_structured_data(page, site, url, image_url, breadcrumbs)
+    if not graph:
+        return ""
     # Escape HTML delimiters before embedding JSON in a script raw-text element.
-    data = json.dumps({"@context": "https://schema.org", "@graph": graph})
+    data = json.dumps(graph)
     escaped = data.translate(
         str.maketrans({"<": r"\u003C", ">": r"\u003E", "&": r"\u0026"})
     )

@@ -14,7 +14,7 @@ from modelcluster.fields import ParentalKey
 from taggit.models import ItemBase, TagBase
 from wagtail.admin.panels import FieldPanel
 from wagtail.blocks import ListBlock, StreamBlock, StructBlock
-from wagtail.contrib.routable_page.models import path
+from wagtail.contrib.routable_page.models import RoutablePageMixin, path
 from wagtail.contrib.settings.models import BaseSiteSetting, register_setting
 from wagtail.fields import RichTextField, StreamField
 from wagtail.images import get_image_model
@@ -153,6 +153,9 @@ class FeedItemMixin(models.Model):
 
     def feed_title(self):
         return self.seo_title or self.title
+
+    markdown_summary_template = "non_patterns/components/feed/summary.md"
+    markdown_kind = ""
 
     def get_summary_template(self):
         if hasattr(self, "summary_template"):
@@ -321,16 +324,14 @@ class MarkdownPageMixin:
     def serve(self, request, *args, **kwargs):
         request.is_markdown = self.is_markdown_request(request)
         if request.is_markdown:
-            response = self.serve_markdown(request, *args, **kwargs)
-        else:
-            response = super().serve(request, *args, **kwargs)
-        return response
+            return self.render_markdown(request, *args, **kwargs)
+        return super().serve(request, *args, **kwargs)
 
     def serve_preview(self, request, mode_name):
         if mode_name == "markdown":
             request.is_markdown = True
             request.is_preview = True
-            return self.serve_markdown(request)
+            return self.render_markdown(request)
         return super().serve_preview(request, mode_name)
 
     def get_markdown_template(self, request, *args, **kwargs):
@@ -339,19 +340,17 @@ class MarkdownPageMixin:
         except AttributeError as e:
             raise ImproperlyConfigured("No markdown template provided") from e
 
-    def get_markdown_context(self, request, *args, **kwargs):
-        return self.get_context(request, *args, **kwargs)
-
-    def serve_markdown(self, request, *args, **kwargs):
+    def render_markdown(
+        self, request, *args, template=None, context_overrides=None, **kwargs
+    ):
         request.is_preview = getattr(request, "is_preview", False)
-        request.is_markdown = True
-        response = TemplateResponse(
-            request,
-            self.get_markdown_template(request, *args, **kwargs),
-            self.get_markdown_context(request, *args, **kwargs),
+        if template is None:
+            template = self.get_markdown_template(request, *args, **kwargs)
+        context = self.get_context(request, *args, **kwargs)
+        context.update(context_overrides or {})
+        return TemplateResponse(
+            request, template, context, content_type="text/markdown; charset=utf-8"
         )
-        response.headers["Content-Type"] = "text/markdown; charset=utf-8"
-        return response
 
 
 class MarkdownRoutablePageMixin:
@@ -363,17 +362,6 @@ class MarkdownRoutablePageMixin:
     def serve(self, request, view=None, args=None, kwargs=None):
         request.is_markdown = self.is_markdown_request(request)
         return super().serve(request, view, args, kwargs)
-
-    def render_markdown(
-        self, request, *args, template=None, context_overrides=None, **kwargs
-    ):
-        if template is None:
-            template = self.get_markdown_template(request, *args, **kwargs)
-        context = self.get_markdown_context(request, *args, **kwargs)
-        context.update(context_overrides or {})
-        response = TemplateResponse(request, template, context)
-        response.headers["Content-Type"] = "text/markdown; charset=utf-8"
-        return response
 
     def serve_preview(self, request, mode_name):
         if mode_name == "markdown":
@@ -398,3 +386,17 @@ class MarkdownRoutablePageMixin:
             context_overrides=context_overrides,
             **kwargs,
         )
+
+
+class MarkdownFeedPageMixin(
+    MarkdownRoutablePageMixin, FeedMixin, RoutablePageMixin, MarkdownPageMixin
+):
+    markdown_template = "non_patterns/pages/index/index_page.md"
+
+    def get_context(self, request):
+        context = super().get_context(request)
+        page_number = request.GET.get("page", 1)
+        page, page_range = self.get_paginated_feed_items(page_number)
+        context["pagination_page"] = page
+        context["page_range"] = page_range
+        return context

@@ -2,14 +2,13 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from modelcluster.fields import ParentalKey
 from wagtail.admin.panels import FieldPanel, InlinePanel
-from wagtail.contrib.routable_page.models import RoutablePageMixin
 from wagtail.fields import RichTextField, StreamField
 from wagtail.images import get_image_model
 from wagtail.models import Orderable, Page
 from wagtail.search import index
 
 from core.blocks import ContentBlock
-from core.models import FeedItemMixin, FeedMixin
+from core.models import FeedItemMixin, MarkdownFeedPageMixin
 from search.models import SearchItemPageMixin
 
 Image = get_image_model()
@@ -38,7 +37,7 @@ class BookAuthor(Orderable, models.Model):
         return f"{self.author.name} <-> {self.book.title}"
 
 
-class BookIndexPage(FeedMixin, RoutablePageMixin, Page):
+class BookIndexPage(MarkdownFeedPageMixin, Page):
     intro = RichTextField(
         help_text="Intro text for the Book Index Page.",
         default="Book Index Page intro content.",
@@ -53,16 +52,11 @@ class BookIndexPage(FeedMixin, RoutablePageMixin, Page):
     template = "patterns/pages/book/book_index_page.html"
     track_activity = True
 
-    def get_context(self, request):
-        context = super().get_context(request)
-        page_number = request.GET.get("page", 1)
-        page, page_range = self.get_paginated_feed_items(page_number)
-        context["pagination_page"] = page
-        context["page_range"] = page_range
-        return context
-
 
 class BookPage(FeedItemMixin, SearchItemPageMixin, Page):
+    markdown_kind = "Book"
+    markdown_summary_template = "non_patterns/components/feed/book.md"
+
     blurb = RichTextField(
         help_text="The blurb for the book.",
         default="Book blurb",
