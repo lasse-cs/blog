@@ -3,5 +3,5 @@
 {% vite 'js/gantt.ts' %}
 <div data-controller="gantt">
     {{ tasks|json_script:"tasks-data" }}
-    <div data-gantt-target="svgContainer" class="gantt-svg-container"></div>
+    <div data-controller="overflow" data-gantt-target="svgContainer" class="gantt-svg-container"></div>
 </div>

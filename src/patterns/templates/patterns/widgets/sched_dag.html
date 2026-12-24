@@ -3,5 +3,5 @@
 {% vite 'js/dag.ts' %}
 <div data-controller="dag">
     {{ nodes|json_script }}
-    <div data-dag-target="svgContainer" class="dag-svg-container"></div>
+    <div data-controller="overflow" data-dag-target="svgContainer" class="dag-svg-container"></div>
 </div>
