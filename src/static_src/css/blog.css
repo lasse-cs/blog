@@ -966,6 +966,11 @@
     background: light-dark(#f8f8f8, #0d1117);
     color: light-dark(#111, #e6edf3);
     line-height: 1.5;
+
+    &:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: -2px;
+    }
   }
 
   .code-block__code {
