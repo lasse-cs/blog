@@ -55,3 +55,4 @@ compose.yaml
 .github/
 Procfile
 scripts/
+/src/blog/settings/local.py
