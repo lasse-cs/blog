@@ -304,8 +304,8 @@ wheels = [
 
 [[package]]
 name = "django-vite-tags"
-version = "0.3.1"
-source = { git = "https://github.com/lasse-cs/django-vite-tags.git?rev=bdd133d732e6e1d9a7e53b92b6096fb1b45c63ff#bdd133d732e6e1d9a7e53b92b6096fb1b45c63ff" }
+version = "0.4.0"
+source = { git = "https://github.com/lasse-cs/django-vite-tags.git?rev=ed89d6f55bb179c3fa1e052441c579be1e381a07#ed89d6f55bb179c3fa1e052441c579be1e381a07" }
 dependencies = [
     { name = "django" },
 ]
@@ -515,7 +515,7 @@ playwright = [
 [package.metadata]
 requires-dist = [
     { name = "django", specifier = ">=6.1.4" },
-    { name = "django-vite-tags", git = "https://github.com/lasse-cs/django-vite-tags.git?rev=bdd133d732e6e1d9a7e53b92b6096fb1b45c63ff" },
+    { name = "django-vite-tags", git = "https://github.com/lasse-cs/django-vite-tags.git?rev=ed89d6f55bb179c3fa1e052441c579be1e381a07" },
     { name = "gunicorn", specifier = ">=25.3.0" },
     { name = "psycopg", specifier = ">=3.3.1" },
     { name = "pygments", specifier = ">=2.20.0" },

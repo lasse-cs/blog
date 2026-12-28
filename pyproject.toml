@@ -41,7 +41,7 @@ exclude-newer = "P2D"
 exclude-newer-package = { django = false, wagtail = false, virtualenv = false }
 
 [tool.uv.sources]
-django-vite-tags = { git = "https://github.com/lasse-cs/django-vite-tags.git", rev = "bdd133d732e6e1d9a7e53b92b6096fb1b45c63ff" }
+django-vite-tags = { git = "https://github.com/lasse-cs/django-vite-tags.git", rev = "ed89d6f55bb179c3fa1e052441c579be1e381a07" }
 wagtail-umami-analytics = { git = "https://github.com/lasse-cs/wagtail-umami-analytics.git", rev = "4b1b4cd8e7ec5051efae64e494545e0fec1d873c" }
 
 [tool.ruff]
