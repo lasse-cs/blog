@@ -1,6 +1,6 @@
-{% load wagtailcore_tags %}
+{% load wagtailcore_tags wagtailimages_tags %}
 
-<article class="card card-layout"{% if listing_entry %} id="{{ object.anchor_id }}"{% endif %}>
+<article class="card listing__item"{% if listing_entry %} id="{{ object.anchor_id }}"{% endif %}>
     <header class="article-card__header flex-column" data-gap="sm">
         <h2>
             {% if listing_entry %}
@@ -13,10 +13,11 @@
             {{ object.date|date:"M j, Y" }}
         </time>
     </header>
-    <div class="article-card__body">
-        <div>{{ object.description|richtext }}</div>
-        {% if object.external_url %}
-            <a href="{{ object.external_url }}">{{ object.link_text }}</a>
-        {% endif %}
-    </div>
+    {% if object.image %}
+        {% srcset_image object.image fill-{960x192,480x96,1920x384} format-webp sizes="auto, (max-width: 996px) 90vw, 896px" class="listing__image" loading="lazy" %}
+    {% endif %}
+    <div class="listing__description">{{ object.description|richtext }}</div>
+    {% if object.external_url %}
+        <a class="listing__link" href="{{ object.external_url }}">{{ object.link_text }}</a>
+    {% endif %}
 </article>

@@ -2,6 +2,7 @@ from django.db import models
 from django.utils import timezone
 from wagtail.admin.panels import FieldPanel
 from wagtail.fields import RichTextField
+from wagtail.images import get_image_model
 from wagtail.models import Page
 from wagtail.search import index
 
@@ -28,6 +29,8 @@ class ListingPage(MarkdownPageMixin, Page):
             ListingItemPage.objects.child_of(self)
             .live()
             .public()
+            .select_related("image")
+            .prefetch_related("image__renditions")
             .order_by("-date", "path")
         )
         return context
@@ -37,12 +40,20 @@ class ListingItemPage(AnchorPageMixin, SearchItemPageMixin, Page):
     track_activity = True
 
     date = models.DateField(default=timezone.localdate)
+    image = models.ForeignKey(
+        get_image_model(),
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="+",
+    )
     description = RichTextField()
     external_url = models.URLField(blank=True)
     link_text = models.CharField(max_length=80, default="View")
 
     content_panels = Page.content_panels + [
         FieldPanel("date"),
+        FieldPanel("image"),
         FieldPanel("description"),
         FieldPanel("external_url"),
         FieldPanel("link_text"),
@@ -53,6 +64,7 @@ class ListingItemPage(AnchorPageMixin, SearchItemPageMixin, Page):
     parent_page_types = ["listing.ListingPage"]
     subpage_types = []
     search_summary_template = "patterns/components/listing/item.html"
+    summary_prefetch_related = ("image__renditions",)
     preview_modes = [*Page.DEFAULT_PREVIEW_MODES, ("markdown", "Markdown")]
 
     def serve_preview(self, request, mode_name):

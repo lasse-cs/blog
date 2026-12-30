@@ -1,11 +1,13 @@
 {% extends "non_patterns/base.md" %}
-{% load markdown_tags %}
+{% load markdown_tags wagtailimages_tags %}
 {% block content %}{% richtext_markdown page.intro as intro %}{% if intro %}
 {{ intro }}
 {% endif %}{% for item in items %}
 ## {{ item.title|markdown_text }}
 
-{{ item.date|date:"Y-m-d" }}
+{{ item.date|date:"Y-m-d" }}{% if item.image %}{% image item.image fill-960x192 format-webp as rendition %}
+
+![{{ rendition.alt|markdown_text }}](<{{ rendition.url }}>){% endif %}
 
 {% richtext_markdown item.description %}{% if item.external_url %}
 

@@ -2,6 +2,7 @@ from datetime import date
 
 import pytest
 from bs4 import BeautifulSoup
+from wagtail_factories import ImageFactory
 
 from activity.models import Activity, ActivityActions
 from core.models import FeedItemMixin
@@ -56,6 +57,22 @@ def test_listing(client, listing, item):
     assert md.index("Train Builder") < md.index("Older")
     assert "Draft game" not in md
     assert client.get(listing.url, {"format": "md"}).content == response.content
+
+
+def test_item_image(client, listing, item):
+    item.image = ImageFactory(title="Railway map", file__width=1200, file__height=1600)
+    item.save_revision().publish()
+    soup = BeautifulSoup(client.get(listing.url).content, "html.parser")
+    card = soup.select_one("#item-train-builder")
+    image = card.find("img")
+    assert image["alt"] == "Railway map"
+    assert image["width"] == "960"
+    assert image["height"] == "192"
+    assert "480w" in image["srcset"]
+    assert image.find_previous("h2") == card.h2
+    assert image.find_next("p") == card.p
+    md = client.get(listing.url, {"format": "md"}).content.decode()
+    assert f"2026-01-02\n\n![Railway map](<{image['src']}>)\n\nBuild" in md
 
 
 def test_routes_and_search(client, listing, item):

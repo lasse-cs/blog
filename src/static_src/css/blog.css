@@ -434,6 +434,35 @@
     background-color: var(--background-subtle);
   }
 
+  .listing .intro__header {
+    padding-block-end: 0;
+  }
+
+  .listing .intro__header + div,
+  .listing__description > * + * {
+    margin-block-start: var(--gap-md);
+  }
+
+  .listing__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--gap-md);
+    padding-block: var(--gap-md);
+    padding-inline: clamp(var(--gap-md), 4vw, var(--gap-xl));
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .listing__image {
+    block-size: auto;
+    border-radius: var(--border-radius);
+  }
+
+  .listing__link {
+    text-underline-offset: 0.2em;
+  }
+
   .article-card__body .tag__list {
     margin-block-start: 1rem;
   }
