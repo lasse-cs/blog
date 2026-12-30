@@ -1,0 +1,22 @@
+{% load wagtailcore_tags %}
+
+<article class="card card-layout"{% if listing_entry %} id="{{ object.anchor_id }}"{% endif %}>
+    <header class="article-card__header flex-column" data-gap="sm">
+        <h2>
+            {% if listing_entry %}
+                {{ object.title }}
+            {% else %}
+                <a class="header__link" href="{% pageurl object %}">{{ object.title }}</a>
+            {% endif %}
+        </h2>
+        <time class="text-small article__date" datetime="{{ object.date|date:'Y-m-d' }}">
+            {{ object.date|date:"M j, Y" }}
+        </time>
+    </header>
+    <div class="article-card__body">
+        <div>{{ object.description|richtext }}</div>
+        {% if object.external_url %}
+            <a href="{{ object.external_url }}">{{ object.link_text }}</a>
+        {% endif %}
+    </div>
+</article>

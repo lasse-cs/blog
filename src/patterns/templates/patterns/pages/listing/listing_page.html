@@ -1,0 +1,16 @@
+{% extends "patterns/base.html" %}
+
+{% block page_content %}
+    <div>
+        <main id="main">
+            {% include "patterns/components/intro/intro.html" %}
+            <div class="article__list" data-gap="lg">
+                {% for item in items %}
+                    {% include "patterns/components/listing/item.html" with object=item listing_entry=True %}
+                {% empty %}
+                    <p>No items yet.</p>
+                {% endfor %}
+            </div>
+        </main>
+    </div>
+{% endblock page_content %}

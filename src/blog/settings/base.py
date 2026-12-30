@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "article",
     "activity",
     "book",
+    "listing",
     "django_vite_tags",
     "core",
     "patterns",

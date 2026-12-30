@@ -1,8 +1,10 @@
 from dataclasses import dataclass, field
+from urllib.parse import quote
 
 from django.contrib.syndication.views import Feed
 from django.core.exceptions import ImproperlyConfigured
 from django.db import models
+from django.http import Http404
 from django.template.response import TemplateResponse
 from django.urls import reverse
 from django.utils import timezone
@@ -400,3 +402,30 @@ class MarkdownFeedPageMixin(
         context["pagination_page"] = page
         context["page_range"] = page_range
         return context
+
+
+class AnchorPageMixin:
+    """A page displayed only as a section of its parent."""
+
+    @property
+    def anchor_id(self):
+        return f"item-{self.slug}"
+
+    def get_url_parts(self, request=None):
+        parts = super().get_url_parts(request=request)
+        if not parts or not parts[2]:
+            return parts
+        site_id, root_url, path = parts
+        # Reuse the resolved site path without fetching a parent per result.
+        parent_path = path.rstrip("/").rpartition("/")[0]
+        return site_id, root_url, f"{parent_path}/#{quote(self.anchor_id)}"
+
+    def route(self, request, path_components):
+        raise Http404
+
+    def get_route_paths(self):
+        # Redirect normalization strips fragments, leaving the parent's URL.
+        return []
+
+    def get_sitemap_urls(self, request=None):
+        return []

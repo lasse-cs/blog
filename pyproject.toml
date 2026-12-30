@@ -61,6 +61,7 @@ article = { msg = "Core must not depend on other project apps." }
 blog = { msg = "Core must not depend on other project apps." }
 book = { msg = "Core must not depend on other project apps." }
 home = { msg = "Core must not depend on other project apps." }
+listing = { msg = "Core must not depend on other project apps." }
 patterns = { msg = "Core must not depend on other project apps." }
 search = { msg = "Core must not depend on other project apps." }
 
