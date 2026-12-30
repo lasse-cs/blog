@@ -463,8 +463,14 @@
     text-underline-offset: 0.2em;
   }
 
-  .article-card__body .tag__list {
-    margin-block-start: 1rem;
+  .article-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+
+    .tag__list {
+      margin-block-start: auto;
+    }
   }
 
   .article__list {
