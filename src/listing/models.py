@@ -1,5 +1,4 @@
 from django.db import models
-from django.utils import timezone
 from wagtail.admin.panels import FieldPanel
 from wagtail.fields import RichTextField
 from wagtail.images import get_image_model
@@ -31,7 +30,7 @@ class ListingPage(MarkdownPageMixin, Page):
             .public()
             .select_related("image")
             .prefetch_related("image__renditions")
-            .order_by("-date", "path")
+            .order_by("-first_published_at", "path")
         )
         return context
 
@@ -39,7 +38,6 @@ class ListingPage(MarkdownPageMixin, Page):
 class ListingItemPage(AnchorPageMixin, SearchItemPageMixin, Page):
     track_activity = True
 
-    date = models.DateField(default=timezone.localdate)
     image = models.ForeignKey(
         get_image_model(),
         null=True,
@@ -52,7 +50,6 @@ class ListingItemPage(AnchorPageMixin, SearchItemPageMixin, Page):
     link_text = models.CharField(max_length=80, default="View")
 
     content_panels = Page.content_panels + [
-        FieldPanel("date"),
         FieldPanel("image"),
         FieldPanel("description"),
         FieldPanel("external_url"),
@@ -72,7 +69,10 @@ class ListingItemPage(AnchorPageMixin, SearchItemPageMixin, Page):
         response = listing.serve_preview(request, mode_name)
         # Replace the live card or insert a new one without saving the draft.
         siblings = response.context_data["items"].exclude(pk=self.pk)
-        response.context_data["items"] = sorted(
-            [*siblings, self], key=lambda item: (-item.date.toordinal(), item.path)
-        )
+
+        def preview_order(item):
+            published = item.first_published_at
+            return (-published.timestamp() if published else float("-inf"), item.path)
+
+        response.context_data["items"] = sorted([*siblings, self], key=preview_order)
         return response

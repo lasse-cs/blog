@@ -9,9 +9,11 @@
                 <a class="header__link" href="{% pageurl object %}">{{ object.title }}</a>
             {% endif %}
         </h2>
-        <time class="text-small article__date" datetime="{{ object.date|date:'Y-m-d' }}">
-            {{ object.date|date:"M j, Y" }}
-        </time>
+        {% if object.first_published_at %}
+            <time class="text-small article__date" datetime="{{ object.first_published_at|date:'c' }}">
+                {{ object.first_published_at|date:"M j, Y" }}
+            </time>
+        {% endif %}
     </header>
     {% if object.image %}
         {% srcset_image object.image fill-{960x192,480x96,1920x384} format-webp sizes="auto, (max-width: 996px) 90vw, 896px" class="listing__image" loading="lazy" %}

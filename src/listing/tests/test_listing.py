@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import UTC, datetime
 
 import pytest
 from bs4 import BeautifulSoup
@@ -23,7 +23,7 @@ def item(listing):
     yield ListingItemPageFactory(
         parent=listing,
         title="Train Builder",
-        date=date(2026, 1, 2),
+        first_published_at=datetime(2026, 1, 2, 12, tzinfo=UTC),
         description="<p>Build a <b>railway</b>.</p>",
         external_url="https://example.org/play",
         link_text="Play now",
@@ -31,7 +31,11 @@ def item(listing):
 
 
 def test_listing(client, listing, item):
-    ListingItemPageFactory(parent=listing, title="Older", date=date(2025, 1, 1))
+    ListingItemPageFactory(
+        parent=listing,
+        title="Older",
+        first_published_at=datetime(2026, 1, 2, 10, tzinfo=UTC),
+    )
     ListingItemPageFactory(parent=listing, title="Draft game", live=False)
     response = client.get(listing.url)
     assert response.status_code == 200
@@ -43,6 +47,10 @@ def test_listing(client, listing, item):
     heading = soup.select_one("#item-train-builder h2")
     assert heading.get_text(strip=True) == item.title
     assert heading.find("a") is None
+    assert (
+        soup.select_one("#item-train-builder time").get_text(strip=True)
+        == "Jan 2, 2026"
+    )
     assert (
         soup.select_one("#item-train-builder a[href='https://example.org/play']").text
         == "Play now"
@@ -87,7 +95,8 @@ def test_routes_and_search(client, listing, item):
     assert soup.select_one(f'main h2 a[href="{item.url}"]').text == item.title
 
 
-def test_activity(listing, item):
+def test_activity(listing):
+    item = ListingItemPageFactory(parent=listing)
     for page in (listing, item):
         for action in (ActivityActions.PUBLISHED, ActivityActions.UPDATED):
             page.save_revision().publish()
@@ -105,10 +114,14 @@ def test_listing_preview(listing, item):
 
 @pytest.mark.parametrize("mode", ["", "markdown"])
 def test_item_preview(client, listing, item, mode):
-    ListingItemPageFactory(parent=listing, title="Puzzle", date=date(2026, 1, 1))
+    ListingItemPageFactory(
+        parent=listing,
+        title="Puzzle",
+        first_published_at=datetime(2026, 1, 1, tzinfo=UTC),
+    )
     ListingItemPageFactory(parent=listing, title="Hidden draft", live=False)
     item.title = "New title"
-    item.date = date(2025, 12, 31)
+    item.first_published_at = datetime(2025, 12, 31, tzinfo=UTC)
     assert item.preview_modes == listing.preview_modes
     response = item.make_preview_request(preview_mode=mode)
     assert response.status_code == 200
@@ -137,6 +150,7 @@ def test_new_item_preview(listing, item, mode):
     draft.depth = item.depth
     draft.set_url_path(listing)
     response = draft.make_preview_request(preview_mode=mode)
-    assert b"New game" in response.content
-    assert b"Train Builder" in response.content
+    assert response.content.index(b"New game") < response.content.index(
+        b"Train Builder"
+    )
     assert draft.pk is None

@@ -3,9 +3,9 @@
 {% block content %}{% richtext_markdown page.intro as intro %}{% if intro %}
 {{ intro }}
 {% endif %}{% for item in items %}
-## {{ item.title|markdown_text }}
+## {{ item.title|markdown_text }}{% if item.first_published_at %}
 
-{{ item.date|date:"Y-m-d" }}{% if item.image %}{% image item.image fill-960x192 format-webp as rendition %}
+{{ item.first_published_at|date:"Y-m-d" }}{% endif %}{% if item.image %}{% image item.image fill-960x192 format-webp as rendition %}
 
 ![{{ rendition.alt|markdown_text }}](<{{ rendition.url }}>){% endif %}
 
